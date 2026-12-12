@@ -1,6 +1,8 @@
+import io
 import os
 import pandas as pd
 import streamlit as st
+from PIL import Image, ImageDraw, ImageFont
 from analyzer import analyze_drawing_bytes
 
 st.set_page_config(
@@ -67,25 +69,27 @@ TEXTS = {
             "assistant": "AI Design Assistant",
         },
         "hero_desc": (
-            "Planwise.ai — сәулет студенттері мен жобалаушыларға арналған бірыңғай жұмыс кеңістігі: "
-            "сызбаларды ҚР нормалары бойынша тексеру, масштабтарды аудару, бөлме материалдарын есептеу "
-            "және жобалау шешімдерін талдайтын AI Design Assistant."
+            "Planwise.ai — сәулет студенттері мен жобалаушыларға арналған кеңістік: "
+            "қажетті бөлімдер сол жақ бүйірлік мәзірде орналасқан."
         ),
         "news_title": "Сәулет саласындағы жаңалықтар мен трендтер",
         "news": [
             (
+                "urban",
                 "Урбанистика • ҚР",
                 "Желтоқсан 2026",
                 "Қоғамдық кеңістіктерді температура ауытқуына бейімдеу",
                 "Қазақстандағы абаттандыру жобаларында көлеңкелі перголалар, желден қорғайтын экрандар және еріген суды бұратын жабындар жиі қолданылады.",
             ),
             (
+                "bim",
                 "BIM және ЖИ",
                 "Желтоқсан 2026",
                 "Эскиз кезеңінде жоспарларды нормалармен жедел салыстыру",
                 "ЖИ-көмекшілер эвакуация, инсоляция және сейсмикалық үйлесім қателерін BIM-ге бергенге дейін ертерек байқауға көмектеседі.",
             ),
             (
+                "modules",
                 "Материалдар",
                 "Желтоқсан 2026",
                 "Шағын сәулет нысандарындағы модульдік шешімдер",
@@ -217,25 +221,27 @@ TEXTS = {
             "assistant": "AI Design Assistant",
         },
         "hero_desc": (
-            "Planwise.ai — единое рабочее пространство для студентов-архитекторов и проектировщиков: "
-            "проверка чертежей по нормам РК, перевод масштабов, расчёт материалов по габаритам комнаты "
-            "и AI Design Assistant для разбора планировочных решений."
+            "Planwise.ai — пространство для студентов-архитекторов и проектировщиков: "
+            "все инструменты доступны в боковом меню слева."
         ),
         "news_title": "Новости и тренды архитектуры",
         "news": [
             (
+                "urban",
                 "Урбанистика • РК",
                 "Декабрь 2026",
                 "Адаптация общественных пространств к перепадам температур",
                 "В проектах благоустройства в Казахстане всё чаще сочетают теневые перголы, ветрозащитные экраны и проницаемые покрытия для отвода талых и дождевых вод.",
             ),
             (
+                "bim",
                 "BIM и ИИ",
                 "Декабрь 2026",
                 "Автоматическая сверка планов с нормами на ранней стадии",
                 "Использование ИИ-ассистентов на этапе эскиза помогает быстрее замечать ошибки эвакуации, инсоляции и сейсмической компоновки до передачи в BIM.",
             ),
             (
+                "modules",
                 "Материалы",
                 "Декабрь 2026",
                 "Модульные и сборные решения в малых архитектурных формах",
@@ -367,25 +373,27 @@ TEXTS = {
             "assistant": "AI Design Assistant",
         },
         "hero_desc": (
-            "Planwise.ai is a unified workspace for architecture students and designers: "
-            "drawing checks against Kazakhstan codes, scale conversion, room material estimation, "
-            "and AI Design Assistant for spatial trade-off analysis."
+            "Planwise.ai workspace for architecture students and designers: "
+            "use the sidebar menu on the left to open any tool."
         ),
         "news_title": "Architecture News & Trends",
         "news": [
             (
+                "urban",
                 "Urbanism • KZ",
                 "December 2026",
                 "Adapting Public Spaces to Temperature Swings",
                 "Public realm projects in Kazakhstan increasingly pair shaded pergolas and wind screens with permeable surfaces for meltwater and rain runoff.",
             ),
             (
+                "bim",
                 "BIM & AI",
                 "December 2026",
                 "Early Code Checks Before Full BIM Modeling",
                 "AI assistants during concept design help spot egress, daylighting, and seismic layout issues earlier before moving into detailed BIM.",
             ),
             (
+                "modules",
                 "Materials",
                 "December 2026",
                 "Modular & Prefab Solutions in Small Architecture",
@@ -524,6 +532,52 @@ MATERIAL_BASIS = {
     "wall_paint": ("wall_net", "м²"),
     "ceiling_paint": ("floor", "м²"),
 }
+
+
+@st.cache_data
+def make_news_photo(kind: str) -> bytes:
+    """Генерирует иллюстрацию для карточки новости (640x360)."""
+    w, h = 640, 360
+    img = Image.new("RGB", (w, h), (15, 23, 42))
+    draw = ImageDraw.Draw(img)
+
+    # Лёгкая архитектурная сетка
+    for x in range(0, w, 32):
+        draw.line([(x, 0), (x, h)], fill=(26, 39, 64), width=1)
+    for y in range(0, h, 32):
+        draw.line([(0, y), (w, y)], fill=(26, 39, 64), width=1)
+
+    if kind == "urban":
+        # Пергола, тени и дренажные линии
+        draw.rectangle([90, 95, 550, 120], fill=(56, 189, 248))
+        for x in range(120, 530, 55):
+            draw.rectangle([x, 95, x + 14, 245], fill=(148, 163, 184))
+            draw.polygon([(x, 245), (x + 14, 245), (x + 48, 305), (x + 34, 305)], fill=(30, 58, 95))
+        draw.line([(60, 315), (580, 315)], fill=(34, 211, 238), width=3)
+    elif kind == "bim":
+        # Схема планов и проверочных контуров
+        draw.rectangle([110, 75, 310, 265], outline=(56, 189, 248), width=3)
+        draw.rectangle([330, 105, 530, 265], outline=(74, 222, 128), width=3)
+        draw.line([(210, 75), (210, 265)], fill=(100, 116, 139), width=2)
+        draw.line([(110, 175), (310, 175)], fill=(100, 116, 139), width=2)
+        draw.ellipse([395, 145, 465, 215], outline=(251, 191, 36), width=3)
+        draw.rectangle([110, 285, 530, 302], fill=(30, 41, 59))
+        draw.rectangle([110, 285, 445, 302], fill=(56, 189, 248))
+    else:
+        # Модульные блоки
+        blocks = [
+            (115, 195, 225, 290, (56, 189, 248)),
+            (235, 155, 345, 290, (99, 102, 241)),
+            (355, 115, 465, 290, (34, 211, 238)),
+            (475, 210, 535, 290, (74, 222, 128)),
+        ]
+        for x1, y1, x2, y2, col in blocks:
+            draw.rectangle([x1, y1, x2, y2], fill=col)
+            draw.rectangle([x1 + 8, y1 + 8, x2 - 8, y2 - 8], outline=(15, 23, 42), width=2)
+
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()
 
 
 def get_api_key() -> str | None:
@@ -773,7 +827,7 @@ with st.sidebar:
 tr = TEXTS[st.session_state.lang]
 page = st.session_state.page
 
-# 1. БАСТЫ БЕТ ЖӘНЕ ЖАҢАЛЫҚТАР
+# 1. БАСТЫ БЕТ ЖӘНЕ ЖАҢАЛЫҚТАР (тек Planwise.ai + жаңалықтар + суреттер)
 if page == "home":
     st.markdown(
         f"""
@@ -786,27 +840,13 @@ if page == "home":
         unsafe_allow_html=True,
     )
 
-    c1, c2, c3, c4 = st.columns(4)
-    if c1.button(tr["nav"]["checker"], use_container_width=True, type="primary"):
-        st.session_state.page = "checker"
-        st.rerun()
-    if c2.button(tr["nav"]["scale"], use_container_width=True):
-        st.session_state.page = "scale"
-        st.rerun()
-    if c3.button(tr["nav"]["materials"], use_container_width=True):
-        st.session_state.page = "materials"
-        st.rerun()
-    if c4.button(tr["nav"]["assistant"], use_container_width=True):
-        st.session_state.page = "assistant"
-        st.rerun()
-
-    st.divider()
     st.subheader(tr["news_title"])
 
     cols = st.columns(3)
-    for idx, (tag, date_str, title, body) in enumerate(tr["news"]):
+    for idx, (photo_kind, tag, date_str, title, body) in enumerate(tr["news"]):
         with cols[idx % 3]:
             with st.container(border=True):
+                st.image(make_news_photo(photo_kind), use_container_width=True)
                 st.caption(f"{tag} • {date_str}")
                 st.markdown(f"**{title}**")
                 st.write(body)
