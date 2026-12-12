@@ -2,7 +2,7 @@ import io
 import os
 import pandas as pd
 import streamlit as st
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 from analyzer import analyze_drawing_bytes
 
 st.set_page_config(
@@ -16,27 +16,58 @@ st.markdown(
     """
     <style>
         .stApp {
-            background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.10), transparent 38%), #070d19;
+            background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.14), transparent 45%), #070d19;
             color: #f1f5f9;
         }
-        .hero-box {
-            padding: 24px;
-            border-radius: 16px;
-            border: 1px solid #24324a;
-            background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(22, 32, 51, 0.96));
-            margin-bottom: 18px;
+        .flaticon-hero {
+            text-align: center;
+            padding: 36px 20px 20px;
+            max-width: 860px;
+            margin: 0 auto;
         }
-        .hero-title {
-            font-size: 30px;
+        .flaticon-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #7dd3fc;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .flaticon-title {
+            font-size: 40px;
             font-weight: 800;
-            color: #38bdf8;
-            margin: 0 0 8px 0;
+            color: #f8fafc;
+            margin: 0 0 10px 0;
+            letter-spacing: -0.5px;
         }
-        .hero-sub {
+        .flaticon-title span {
+            color: #38bdf8;
+        }
+        .flaticon-sub {
+            color: #94a3b8;
+            font-size: 16px;
+            margin: 0 auto 22px;
+            max-width: 680px;
+        }
+        .tag-row {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+            margin-bottom: 12px;
+        }
+        .tag-pill {
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: #0f172a;
+            border: 1px solid #24324a;
             color: #cbd5e1;
-            font-size: 15px;
-            margin: 0;
-            max-width: 820px;
+            font-size: 12px;
+            font-weight: 600;
         }
         .triad-card {
             padding: 14px 16px;
@@ -68,11 +99,18 @@ TEXTS = {
             "materials": "Материалдар және смета",
             "assistant": "AI Design Assistant",
         },
+        "hero_pill": "Planwise.ai • Сәулеттік каталог және жаңалықтар",
+        "hero_title_before": "Сәулеттік идеялар мен ",
+        "hero_title_accent": "жобалау трендтері",
         "hero_desc": (
-            "Planwise.ai — сәулет студенттері мен жобалаушыларға арналған кеңістік: "
-            "қажетті бөлімдер сол жақ бүйірлік мәзірде орналасқан."
+            "Жаңалықтар мен сәулеттік тақырыптарды іздеп сүзгіден өткізіңіз. "
+            "Жұмыс құралдары сол жақ бүйірлік мәзірде ашылады."
         ),
-        "news_title": "Сәулет саласындағы жаңалықтар мен трендтер",
+        "search_label": "Тақырып немесе жаңалық бойынша іздеу",
+        "search_ph": "Мысалы: пергола, BIM, модуль, Алматы, инсоляция...",
+        "popular_tags": ["Урбанистика", "BIM & ЖИ", "Модульдер", "ҚР нормалары", "Масштаб"],
+        "news_title": "Таңдалған сәулет жаңалықтары мен карточкалары",
+        "no_search_match": "Іздеу сұранысы бойынша жаңалық табылмады — басқа сөз жазып көріңіз.",
         "news": [
             (
                 "urban",
@@ -220,11 +258,17 @@ TEXTS = {
             "materials": "Материалы и смета",
             "assistant": "AI Design Assistant",
         },
+        "hero_pill": "Planwise.ai • Визуальный каталог и новости",
+        "hero_title_before": "Архитектурные решения и ",
+        "hero_title_accent": "тренды пространства",
         "hero_desc": (
-            "Planwise.ai — пространство для студентов-архитекторов и проектировщиков: "
-            "все инструменты доступны в боковом меню слева."
+            "Ищи новости и темы по ключевым словам — рабочие инструменты открываются через меню слева."
         ),
-        "news_title": "Новости и тренды архитектуры",
+        "search_label": "Поиск по новостям и темам",
+        "search_ph": "Например: пергола, BIM, модуль, инсоляция...",
+        "popular_tags": ["Урбанистика", "BIM & ИИ", "Модули", "Нормы РК", "Масштабы"],
+        "news_title": "Актуальные новости и карточки",
+        "no_search_match": "По этому запросу ничего не найдено — попробуй другое слово.",
         "news": [
             (
                 "urban",
@@ -372,11 +416,17 @@ TEXTS = {
             "materials": "Materials & Cost",
             "assistant": "AI Design Assistant",
         },
+        "hero_pill": "Planwise.ai • Visual Feed & News",
+        "hero_title_before": "Architecture stories & ",
+        "hero_title_accent": "spatial trends",
         "hero_desc": (
-            "Planwise.ai workspace for architecture students and designers: "
-            "use the sidebar menu on the left to open any tool."
+            "Search news and topics by keyword — open tools anytime from the sidebar menu on the left."
         ),
-        "news_title": "Architecture News & Trends",
+        "search_label": "Search news and topics",
+        "search_ph": "Try: pergola, BIM, modular, daylighting...",
+        "popular_tags": ["Urbanism", "BIM & AI", "Modular", "KZ Codes", "Scale"],
+        "news_title": "Featured Architecture News & Cards",
+        "no_search_match": "No news items match your query — try another keyword.",
         "news": [
             (
                 "urban",
@@ -536,26 +586,22 @@ MATERIAL_BASIS = {
 
 @st.cache_data
 def make_news_photo(kind: str) -> bytes:
-    """Генерирует иллюстрацию для карточки новости (640x360)."""
     w, h = 640, 360
     img = Image.new("RGB", (w, h), (15, 23, 42))
     draw = ImageDraw.Draw(img)
 
-    # Лёгкая архитектурная сетка
     for x in range(0, w, 32):
         draw.line([(x, 0), (x, h)], fill=(26, 39, 64), width=1)
     for y in range(0, h, 32):
         draw.line([(0, y), (w, y)], fill=(26, 39, 64), width=1)
 
     if kind == "urban":
-        # Пергола, тени и дренажные линии
         draw.rectangle([90, 95, 550, 120], fill=(56, 189, 248))
         for x in range(120, 530, 55):
             draw.rectangle([x, 95, x + 14, 245], fill=(148, 163, 184))
             draw.polygon([(x, 245), (x + 14, 245), (x + 48, 305), (x + 34, 305)], fill=(30, 58, 95))
         draw.line([(60, 315), (580, 315)], fill=(34, 211, 238), width=3)
     elif kind == "bim":
-        # Схема планов и проверочных контуров
         draw.rectangle([110, 75, 310, 265], outline=(56, 189, 248), width=3)
         draw.rectangle([330, 105, 530, 265], outline=(74, 222, 128), width=3)
         draw.line([(210, 75), (210, 265)], fill=(100, 116, 139), width=2)
@@ -564,7 +610,6 @@ def make_news_photo(kind: str) -> bytes:
         draw.rectangle([110, 285, 530, 302], fill=(30, 41, 59))
         draw.rectangle([110, 285, 445, 302], fill=(56, 189, 248))
     else:
-        # Модульные блоки
         blocks = [
             (115, 195, 225, 290, (56, 189, 248)),
             (235, 155, 345, 290, (99, 102, 241)),
@@ -827,29 +872,55 @@ with st.sidebar:
 tr = TEXTS[st.session_state.lang]
 page = st.session_state.page
 
-# 1. БАСТЫ БЕТ ЖӘНЕ ЖАҢАЛЫҚТАР (тек Planwise.ai + жаңалықтар + суреттер)
+# 1. БАСТЫ БЕТ — в стиле Flaticon: поиск по центру, теги и карточки новостей с фото
 if page == "home":
     st.markdown(
         f"""
-        <div class="hero-box">
-            <div class="hero-title">Planwise.ai</div>
-            <div style="color:#94a3b8; font-size:13px; margin-bottom:10px;">{tr["brand_sub"]}</div>
-            <p class="hero-sub">{tr["hero_desc"]}</p>
+        <div class="flaticon-hero">
+            <div class="flaticon-badge">{tr["hero_pill"]}</div>
+            <div class="flaticon-title">{tr["hero_title_before"]}<span>{tr["hero_title_accent"]}</span></div>
+            <p class="flaticon-sub">{tr["hero_desc"]}</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
+    _, search_col, _ = st.columns([1, 2.4, 1])
+    with search_col:
+        query = st.text_input(
+            tr["search_label"],
+            placeholder=tr["search_ph"],
+            label_visibility="collapsed",
+        ).strip().lower()
+
+        pills_html = "".join(
+            f'<span class="tag-pill">{tag}</span>' for tag in tr["popular_tags"]
+        )
+        st.markdown(f'<div class="tag-row">{pills_html}</div>', unsafe_allow_html=True)
+
+    st.divider()
     st.subheader(tr["news_title"])
 
-    cols = st.columns(3)
-    for idx, (photo_kind, tag, date_str, title, body) in enumerate(tr["news"]):
-        with cols[idx % 3]:
-            with st.container(border=True):
-                st.image(make_news_photo(photo_kind), use_container_width=True)
-                st.caption(f"{tag} • {date_str}")
-                st.markdown(f"**{title}**")
-                st.write(body)
+    filtered_news = [
+        item
+        for item in tr["news"]
+        if not query
+        or query in item[1].lower()
+        or query in item[3].lower()
+        or query in item[4].lower()
+    ]
+
+    if not filtered_news:
+        st.info(tr["no_search_match"])
+    else:
+        cols = st.columns(3)
+        for idx, (photo_kind, tag, date_str, title, body) in enumerate(filtered_news):
+            with cols[idx % 3]:
+                with st.container(border=True):
+                    st.image(make_news_photo(photo_kind), use_container_width=True)
+                    st.caption(f"{tag} • {date_str}")
+                    st.markdown(f"**{title}**")
+                    st.write(body)
 
 # 2. ҚР НОРМАЛАРЫН ТЕКСЕРУ
 elif page == "checker":
