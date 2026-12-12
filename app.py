@@ -139,18 +139,6 @@ st.markdown(
             color: #1e1b4b !important;
             border: 1px solid #ddd6fe !important;
         }
-
-        .triad-card {
-            padding: 14px 16px;
-            border-radius: 14px;
-            border: 1px solid #ede9fe;
-            background: #ffffff;
-            height: 100%;
-            box-shadow: 0 2px 8px rgba(30, 27, 75, 0.05);
-        }
-        .triad-reason { border-left: 4px solid #f87171; }
-        .triad-solution { border-left: 4px solid #4ade80; }
-        .triad-limits { border-left: 4px solid #fbbf24; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -169,7 +157,6 @@ TEXTS = {
             "scale": "Масштабтар",
             "materials": "Материалдар және смета",
             "assistant": "AI Design Assistant",
-            "chat": "AI чат",
         },
         "hero_pill": "Planwise.ai • Сәулеттік құралдар",
         "hero_title_before": "Сәулеттік құралдар мен ",
@@ -183,7 +170,7 @@ TEXTS = {
         "tool_materials_title": "Материалдар және смета",
         "tool_materials_desc": "Бөлме өлшемдері бойынша материал мен бағаны есептеу.",
         "tool_assistant_title": "AI Design Assistant",
-        "tool_assistant_desc": "Аймақ бойынша себеп, шешім және шектеулерді талдау.",
+        "tool_assistant_desc": "Сәулет, нормалар, материалдар және дизайн бойынша чат.",
         "open_btn": "Ашу",
         "checker_title": "Сызбаны ҚР нормалары бойынша тексеру",
         "checker_desc": "Жоспар немесе сызба суретін жүктеңіз, ҚР қаласын таңдаңыз және нысанды сипаттаңыз.",
@@ -258,35 +245,8 @@ TEXTS = {
         },
         "total_label": "Таңдалған материалдар бойынша жиыны (қорымен)",
         "btn_reset": "Бастапқы бағаларды қайтару",
-        "assistant_title": "AI Design Assistant — жобалаушы көмекшісі",
-        "assistant_desc": (
-            "Талдау нәтижесі немесе таңдалған аймақ бойынша сұрақ қойыңыз. "
-            "Жүйе міндетті түрде үш бөлікті көрсетеді: мәселенің себебі, ықтимал шешім және оның шектеулері."
-        ),
-        "assistant_note": (
-            "Маңызды айырмашылық: YOLO — визуалды нысандар мен аймақтарды тану моделі, ол сәулетші сияқты кеңес бермейді. "
-            "AI Design Assistant үшін жобалау ережелерінің логикасы мен тілдік талдау қолданылады."
-        ),
-        "lbl_zone_ctx": "Талданатын аймақ / бөлме",
-        "lbl_preset_q": "Дайын сұрақтар",
-        "lbl_custom_q": "Немесе өз сұрағыңызды жазыңыз",
-        "btn_ask": "Талдау жасау",
-        "lbl_reason": "1. Мәселенің себебі",
-        "lbl_solution": "2. Ықтимал шешім",
-        "lbl_limits": "3. Шектеулері",
-        "preset_questions": [
-            "Неге бұл бөлме тиімсіз деп белгіленді?",
-            "Кіреберісті қалай тиімді ұйымдастыруға болады?",
-            "Қай бөлмені жұмыс орны ретінде пайдалануға болады?",
-            "Есіктің ашылу бағытын өзгерту қандай артықшылық береді?",
-        ],
-        "zones": [
-            "Room 9 / Кіреберіс және дәліз аймағы",
-            "02.02 STUDIO (студия-бөлме)",
-            "02.03 2B-1.1 (екі бөлмелі блок)",
-            "CORRIDOR (ортақ дәліз)",
-            "LIFT LOBBY (лифт холлы)",
-        ],
+        "assistant_title": "AI Design Assistant",
+        "assistant_desc": "Сәулет, нормалар, материалдар және дизайн бойынша сұрағыңызды жазыңыз.",
         "cities": [
             ("Алматы", "Алматы (сейсмичность 9-10 баллов)"),
             ("Астана", "Астана (холодный климат, ветровой район)"),
@@ -307,7 +267,6 @@ TEXTS = {
             "scale": "Масштабы",
             "materials": "Материалы и смета",
             "assistant": "AI Design Assistant",
-            "chat": "AI чат",
         },
         "hero_pill": "Planwise.ai • Архитектурные инструменты",
         "hero_title_before": "Архитектурные инструменты и ",
@@ -321,7 +280,7 @@ TEXTS = {
         "tool_materials_title": "Материалы и смета",
         "tool_materials_desc": "Расчёт материалов и стоимости по размерам комнаты.",
         "tool_assistant_title": "AI Design Assistant",
-        "tool_assistant_desc": "Разбор зоны: причина, решение и ограничения.",
+        "tool_assistant_desc": "Чат по архитектуре, нормам, материалам и дизайну.",
         "open_btn": "Открыть",
         "checker_title": "Проверка чертежа по нормам РК",
         "checker_desc": "Загрузи картинку плана или чертежа, выбери город РК и опиши объект.",
@@ -396,35 +355,8 @@ TEXTS = {
         },
         "total_label": "Итого по выбранным материалам (с запасом)",
         "btn_reset": "Сбросить цены по умолчанию",
-        "assistant_title": "AI Design Assistant — помощник проектировщика",
-        "assistant_desc": (
-            "Задай вопрос по результатам анализа или выбранной зоне плана. "
-            "Система всегда показывает три блока: причину проблемы, возможное решение и его ограничения."
-        ),
-        "assistant_note": (
-            "Важное различие: YOLO — это модель распознавания визуальных объектов и зон, она не консультирует как архитектор. "
-            "Для AI Design Assistant используется логика правил проектирования и языковая модель."
-        ),
-        "lbl_zone_ctx": "Зона / помещение на плане",
-        "lbl_preset_q": "Быстрые вопросы",
-        "lbl_custom_q": "Или напиши свой вопрос",
-        "btn_ask": "Разобрать вопрос",
-        "lbl_reason": "1. Причина проблемы",
-        "lbl_solution": "2. Возможное решение",
-        "lbl_limits": "3. Ограничения решения",
-        "preset_questions": [
-            "Неге бұл бөлме тиімсіз деп белгіленді? (Почему эта комната отмечена как неэффективная?)",
-            "Кіреберісті қалай тиімді ұйымдастыруға болады? (Как эффективно организовать прихожую?)",
-            "Қай бөлмені жұмыс орны ретінде пайдалануға болады? (Какую комнату лучше использовать под рабочее место?)",
-            "Есіктің ашылу бағытын өзгерту қандай артықшылық береді? (Что даст изменение направления открывания двери?)",
-        ],
-        "zones": [
-            "Room 9 / Входная и транзитная зона",
-            "02.02 STUDIO (студия)",
-            "02.03 2B-1.1 (двухкомнатный блок)",
-            "CORRIDOR (общий коридор)",
-            "LIFT LOBBY (лифтовый холл)",
-        ],
+        "assistant_title": "AI Design Assistant",
+        "assistant_desc": "Задай вопрос по архитектуре, нормам, материалам или дизайну.",
         "cities": [
             ("Алматы", "Алматы (сейсмичность 9-10 баллов)"),
             ("Астана", "Астана (холодный климат, ветровой район)"),
@@ -445,7 +377,6 @@ TEXTS = {
             "scale": "Scale Converter",
             "materials": "Materials & Cost",
             "assistant": "AI Design Assistant",
-            "chat": "AI Chat",
         },
         "hero_pill": "Planwise.ai • Architecture Tools",
         "hero_title_before": "Architecture tools & ",
@@ -459,7 +390,7 @@ TEXTS = {
         "tool_materials_title": "Materials & Cost",
         "tool_materials_desc": "Material quantities and cost from room dimensions.",
         "tool_assistant_title": "AI Design Assistant",
-        "tool_assistant_desc": "Zone analysis: root cause, solution and constraints.",
+        "tool_assistant_desc": "Chat about architecture, codes, materials and design.",
         "open_btn": "Open",
         "checker_title": "Drawing Check by Kazakhstan Codes",
         "checker_desc": "Upload a plan or drawing image, pick a city in Kazakhstan, and describe the project.",
@@ -534,35 +465,8 @@ TEXTS = {
         },
         "total_label": "Total for Selected Materials (with waste)",
         "btn_reset": "Reset Default Prices",
-        "assistant_title": "AI Design Assistant — Spatial Advisor",
-        "assistant_desc": (
-            "Ask a question about the layout analysis or a selected zone. "
-            "The response always breaks down root cause, a possible design solution, and its constraints."
-        ),
-        "assistant_note": (
-            "Key distinction: YOLO detects visual objects and zones on plans; it is not an architectural advisor. "
-            "AI Design Assistant combines design rule logic with language reasoning."
-        ),
-        "lbl_zone_ctx": "Plan zone / room",
-        "lbl_preset_q": "Sample questions",
-        "lbl_custom_q": "Or type your own question",
-        "btn_ask": "Analyze",
-        "lbl_reason": "1. Root Cause of the Issue",
-        "lbl_solution": "2. Possible Design Solution",
-        "lbl_limits": "3. Constraints & Trade-offs",
-        "preset_questions": [
-            "Why is this room marked as inefficient? (Неге бұл бөлме тиімсіз деп белгіленді?)",
-            "How can the entrance area be organized efficiently? (Кіреберісті қалай тиімді ұйымдастыруға болады?)",
-            "Which room can serve as a workspace? (Қай бөлмені жұмыс орны ретінде пайдалануға болады?)",
-            "What advantage does changing door swing direction provide? (Есіктің ашылу бағытын өзгерту қандай артықшылық береді?)",
-        ],
-        "zones": [
-            "Room 9 / Entry & Transition Zone",
-            "02.02 STUDIO",
-            "02.03 2B-1.1 (two-bedroom unit)",
-            "CORRIDOR (shared corridor)",
-            "LIFT LOBBY",
-        ],
+        "assistant_title": "AI Design Assistant",
+        "assistant_desc": "Ask any question about architecture, codes, materials or design.",
         "cities": [
             ("Almaty", "Алматы (сейсмичность 9-10 баллов)"),
             ("Astana", "Astana (холодный климат, ветровой район)"),
@@ -605,196 +509,6 @@ def get_api_key() -> str | None:
         return None
 
 
-def build_design_triad(zone: str, question: str, lang: str) -> dict[str, str]:
-    q_low = question.lower()
-
-    is_entry = any(k in q_low for k in ["кіреберіс", "прихож", "entrance", "entry", "room 9", "кіру", "вход"])
-    is_work = any(k in q_low for k in ["жұмыс", "рабоч", "workspace", "office", "кабинет", "оқу"])
-    is_door = any(k in q_low for k in ["есік", "двер", "door", "ашылу", "открыван", "swing"])
-
-    if lang == "kk":
-        if is_door:
-            return {
-                "reason": (
-                    f"«{zone}» аймағында есіктің ағымдағы ашылу бағыты өту жолының бір бөлігін жауып тұруы мүмкін "
-                    "немесе жақын тұрған жиһазбен/ажыратқышпен қиылысады."
-                ),
-                "solution": (
-                    "Есік жапқышының ілмегін немесе ашылу бағытын қозғалыс ағынына қарай (немесе бос қабырғаға қарай) "
-                    "ауыстырып, өту жолындағы «өлі» аймақты азайту."
-                ),
-                "limits": (
-                    "Өрт қауіпсіздігі мен эвакуация нормаларына қайшы келмеуі керек; көрші бөлмеге ашылғанда "
-                    "өту ені (әдетте кемінде 800–900 мм) тарылмауы және қабырғаның көтергіштік/инженерлік тораптарына тимеуі қажет."
-                ),
-            }
-        if is_entry:
-            return {
-                "reason": (
-                    f"«{zone}» аймағында сыртқы киім, аяқ киім және транзит ағындары бір нүктеде тоғысса, "
-                    "кеңістік тарылып, кір/лас аймақ ішкі бөлмелерге таралады."
-                ),
-                "solution": (
-                    "Кіреберісті ашық/жабық шкаф, орындық және аяқ киім аймағымен аймақтау; "
-                    "кір аймағын таза транзит жолынан бедер немесе еден жабыны арқылы ажырату."
-                ),
-                "limits": (
-                    "Тар дәлізде терең шкафтар (600 мм) өту жолын бітеп тастауы мүмкін — тереңдігі 350–400 мм модульдерді "
-                    "немесе жиналмалы шешімдерді қарастыру қажет."
-                ),
-            }
-        if is_work:
-            return {
-                "reason": (
-                    f"«{zone}» аймағында өтпелі қозғалыс көп болса немесе табиғи жарық/тыныштық жетіспесе, "
-                    "ұзақ отырып жұмыс істеуге қолайсыз болады."
-                ),
-                "solution": (
-                    "Үстелді табиғи жарық бүйірден (көбіне сол жақтан) түсетін тыныш бұрышқа орналастырып, "
-                    "өтпелі жолдан бөлу және розеткалар мен жарықтандыруды жұмыс үстеліне бағыттау."
-                ),
-                "limits": (
-                    "Терезе алдына үстел қою радиатор конвекциясын немесе терезені толық ашуды шектеуі мүмкін; "
-                    "экранға тікелей түсетін күн сәулесі мен шағылысуды ескеру керек."
-                ),
-            }
-        return {
-            "reason": (
-                f"«{zone}» бөлмесінің геометриясы, өтпелі жолдардың көптігі немесе пайдалы ауданның "
-                "қатынасы функционалдық мақсатына толық сай келмеуі мүмкін."
-            ),
-            "solution": (
-                "Функциясын нақтылап, жиһаз бен өту жолдарын қайта үйлестіру: артық дәлізді қысқартып, "
-                "сақтау жүйесі мен жұмыс/демалыс аймақтарын нақты бөлу."
-            ),
-            "limits": (
-                "Көтергіш қабырғаларды, стояктарды, желдету шахталарын және ҚР құрылыс нормаларындағы "
-                "инсоляция, аудандастыру мен өрт қауіпсіздігі талаптарын бұзуға болмайды."
-            ),
-        }
-
-    if lang == "en":
-        if is_door:
-            return {
-                "reason": (
-                    f"In '{zone}', the current door swing may overlap circulation clearance or collide with "
-                    "adjacent furniture, switches, or circulation paths."
-                ),
-                "solution": (
-                    "Re-orient the door swing toward a clear wall or along the circulation flow to free up "
-                    "usable floor area near the threshold."
-                ),
-                "limits": (
-                    "Must comply with egress and safety rules, preserve clear passage width, and avoid "
-                    "clashing with structural walls, risers, or adjacent openings."
-                ),
-            }
-        if is_entry:
-            return {
-                "reason": (
-                    f"In '{zone}', when coat storage, footwear, and through-traffic overlap, tight pinch points "
-                    "form and dirt/moisture can track inward."
-                ),
-                "solution": (
-                    "Zone the entry with a seating bench, coat/shoe storage, and a distinct transition surface "
-                    "separated from primary circulation."
-                ),
-                "limits": (
-                    "Deep 600 mm wardrobes can choke narrow entryways; shallower storage (350–400 mm) or "
-                    "recessed niches may be required to keep clear walkway width."
-                ),
-            }
-        if is_work:
-            return {
-                "reason": (
-                    f"In '{zone}', heavy circulation, glare, or noise exposure can reduce focus if a desk is "
-                    "placed directly in a busy path."
-                ),
-                "solution": (
-                    "Position the workstation in a quieter corner with side daylighting (ideally from the left "
-                    "for right-handed writing) and dedicated task lighting."
-                ),
-                "limits": (
-                    "Desks against windows can block radiators or window operation; monitor glare and acoustic "
-                    "isolation from shared spaces must be checked."
-                ),
-            }
-        return {
-            "reason": (
-                f"'{zone}' may be flagged due to awkward proportions, excessive circulation space, or low "
-                "usable-to-total area ratio for its intended function."
-            ),
-            "solution": (
-                "Clarify the room's primary function, reduce dead corridor space, and group storage and "
-                "activity zones cleanly."
-            ),
-            "limits": (
-                "Load-bearing walls, plumbing/ventilation shafts, and applicable building code requirements "
-                "for daylighting, clearances, and safety limit structural changes."
-            ),
-        }
-
-    if is_door:
-        return {
-            "reason": (
-                f"В зоне «{zone}» текущее направление открывания двери может перекрывать проход или пересекаться "
-                "с мебелью, выключателями и путями движения."
-            ),
-            "solution": (
-                "Изменить направление открывания двери к свободной стене или с учётом логики движения, "
-                "чтобы освободить полезную площадь у проёма."
-            ),
-            "limits": (
-                "Нельзя нарушать требования безопасности и эвакуации, заужать проход ниже нормативного "
-                "и затрагивать несущие конструкции или инженерные коммуникации."
-            ),
-        }
-    if is_entry:
-        return {
-            "reason": (
-                f"В зоне «{zone}» пересечение транзитного потока с хранением верхней одежды и обуви создаёт "
-                "узкие места и перенос грязи/влаги вглубь помещения."
-            ),
-            "solution": (
-                "Разделить грязную и чистую зоны покрытием, предусмотреть место для приседания, обувницу "
-                "и компактное хранение без захламления прохода."
-            ),
-            "limits": (
-                "Глубокие шкафы (600 мм) в узкой прихожей мешают проходу — лучше использовать неглубокие "
-                "системы (350–400 мм) или ниши с сохранением ширины прохода."
-            ),
-        }
-    if is_work:
-        return {
-            "reason": (
-                f"В зоне «{zone}» транзит людей, шум или неудобный свет мешают сосредоточиться, если рабочее "
-                "место стоит на пути движения."
-            ),
-            "solution": (
-                "Вынести рабочий стол в более спокойный угол с боковым дневным светом (желательно слева) "
-                "и добавить локальный свет и розетки."
-            ),
-            "limits": (
-                "Стол у окна может перекрывать радиатор или створку, а яркое солнце — давать блики на экран; "
-                "важно учесть акустику и минимальные проходы."
-            ),
-        }
-    return {
-        "reason": (
-            f"Помещение/зона «{zone}» может считаться неэффективной из-за непропорциональной геометрии, "
-            "избытка транзитных метров или низкой полезной площади под заявленную функцию."
-        ),
-        "solution": (
-            "Уточнить сценарий использования зоны, сократить лишние проходы и сгруппировать хранение "
-            "и функциональные зоны компактнее."
-        ),
-        "limits": (
-            "Любые перепланировки ограничены несущими стенами, стояками, вентканалами и нормами РК "
-            "по инсоляции, габаритам и безопасности."
-        ),
-    }
-
-
 if "lang" not in st.session_state:
     st.session_state.lang = "kk"
 
@@ -808,17 +522,12 @@ if "included" not in st.session_state:
     st.session_state.included = {k: True for k in DEFAULT_PRICES}
     st.session_state.included["ceiling_paint"] = False
 
-if "assistant_question" not in st.session_state:
-    st.session_state.assistant_question = TEXTS[st.session_state.lang]["preset_questions"][0]
-
 with st.sidebar:
     st.markdown("### Planwise.ai")
     st.divider()
     st.caption(TEXTS[st.session_state.lang]["menu_title"])
 
     nav_keys = ["home", "checker", "scale", "materials", "assistant"]
-    if (BASE_DIR / "chat_bot.py").exists():
-        nav_keys.append("chat")
     nav_choice = st.radio(
         label="навигация",
         options=nav_keys,
@@ -839,7 +548,6 @@ with st.sidebar:
     )
     if lang_choice != st.session_state.lang:
         st.session_state.lang = lang_choice
-        st.session_state.assistant_question = TEXTS[lang_choice]["preset_questions"][0]
         st.rerun()
 
 tr = TEXTS[st.session_state.lang]
@@ -1073,64 +781,9 @@ elif page == "materials":
             st.session_state.prices = dict(DEFAULT_PRICES)
             st.rerun()
 
-# 5. AI DESIGN ASSISTANT
+# 5. AI DESIGN ASSISTANT — простой чат
 elif page == "assistant":
-    st.header("Planwise.ai")
-    st.subheader(tr["assistant_title"])
-    st.caption(tr["assistant_desc"])
-    st.info(tr["assistant_note"])
-
-    selected_zone = st.selectbox(tr["lbl_zone_ctx"], tr["zones"])
-
-    preset_choice = st.selectbox(tr["lbl_preset_q"], tr["preset_questions"])
-    if st.button("↵ " + tr["lbl_preset_q"]):
-        st.session_state.assistant_question = preset_choice
-
-    question_text = st.text_area(
-        tr["lbl_custom_q"],
-        value=st.session_state.assistant_question,
-        height=85,
-    )
-    st.session_state.assistant_question = question_text
-
-    if st.button(tr["btn_ask"], type="primary"):
-        triad = build_design_triad(selected_zone, question_text, lang)
-        col_r, col_s, col_l = st.columns(3)
-
-        with col_r:
-            st.markdown(
-                f"""
-                <div class="triad-card triad-reason">
-                    <div style="font-weight:800; color:#f87171; margin-bottom:8px;">{tr["lbl_reason"]}</div>
-                    <div style="color:#1e1b4b; font-size:14px;">{triad["reason"]}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-        with col_s:
-            st.markdown(
-                f"""
-                <div class="triad-card triad-solution">
-                    <div style="font-weight:800; color:#4ade80; margin-bottom:8px;">{tr["lbl_solution"]}</div>
-                    <div style="color:#1e1b4b; font-size:14px;">{triad["solution"]}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-        with col_l:
-            st.markdown(
-                f"""
-                <div class="triad-card triad-limits">
-                    <div style="font-weight:800; color:#fbbf24; margin-bottom:8px;">{tr["lbl_limits"]}</div>
-                    <div style="color:#1e1b4b; font-size:14px;">{triad["limits"]}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-# 6. AI ЧАТ (chat_bot.py)
-elif page == "chat":
     from chat_bot import render_chat
+    st.header(tr["assistant_title"])
+    st.caption(tr["assistant_desc"])
     render_chat()
