@@ -3,43 +3,885 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Проверка чертежей по нормам РК</title>
+  <title>Planwise.ai</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --panel: #0f172a;
+      --panel-2: #162033;
+      --border: #24324a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22d3ee;
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --err: #f87171;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 40%), var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 16px 20px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #06101d;
+      font-size: 18px;
+    }
+
+    .brand-title {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .lang-switch {
+      display: flex;
+      gap: 6px;
+      background: var(--panel-2);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .lang-btn {
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #06101d;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(34, 211, 238, 0.12));
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .hero {
+      padding: 24px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(22, 32, 51, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      color: var(--accent);
+    }
+
+    .hero p {
+      margin: 0 0 18px;
+      color: #cbd5e1;
+      max-width: 780px;
+    }
+
+    .quick-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      padding: 10px 18px;
+      border-radius: 9px;
+      border: none;
+      background: var(--accent);
+      color: #06101d;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-2);
+    }
+
+    .btn-secondary {
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .section-title {
+      font-size: 18px;
+      margin: 0 0 12px;
+      color: var(--text);
+    }
+
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .news-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .news-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .news-card h3 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .news-card p {
+      margin: 0;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0b1220;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    input[type="file"] {
+      color: #cbd5e1;
+      font-size: 13px;
+    }
+
+    .result-box {
+      margin-top: 18px;
+      padding: 16px;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    td input[type="number"] {
+      width: 110px;
+      padding: 6px 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+  </style>
 </head>
-<body style="font-family: Arial, sans-serif; background: #0b1120; color: #f1f5f9; margin: 0; padding: 24px 16px;">
-  <div style="max-width: 820px; margin: 0 auto; padding: 20px; background: #0f172a; border: 1px solid #1e293b; border-radius: 12px;">
-    <h1 style="margin-top: 0; color: #38bdf8; font-size: 24px;">Проверка чертежа по нормам РК</h1>
-    <p style="color: #94a3b8; margin-top: 4px;">
-      Загрузи картинку плана или чертежа, выбери город и опиши объект — сервис сформирует разбор по нормам РК.
-    </p>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">P</div>
+        <div>
+          <div class="brand-title">Planwise.ai</div>
+          <div class="brand-sub" data-i18n="brandSub"></div>
+        </div>
+      </div>
 
-    <label><b>1. Выбери картинку чертежа:</b></label><br>
-    <input type="file" id="fileInput" accept="image/*" style="margin-top: 6px;" /><br><br>
+      <div class="lang-switch" aria-label="Language switcher">
+        <button class="lang-btn" id="lang-kk" onclick="setLang('kk')">ҚАЗ</button>
+        <button class="lang-btn active" id="lang-ru" onclick="setLang('ru')">РУС</button>
+        <button class="lang-btn" id="lang-en" onclick="setLang('en')">ENG</button>
+      </div>
+    </header>
 
-    <label><b>2. Выбери город:</b></label><br>
-    <select id="cityInput" style="padding: 8px; width: 100%; max-width: 440px; color: #0f172a; border-radius: 6px; margin-top: 6px;">
-      <option value="Алматы (сейсмичность 9-10 баллов)">Алматы</option>
-      <option value="Астана (холодный климат, ветровой район)">Астана</option>
-      <option value="Шымкент (южная зона инсоляции, сейсмичность 7-8 баллов)">Шымкент</option>
-      <option value="Караганда (центральный регион, холодный климат)">Караганда</option>
-      <option value="Актобе (западный/северо-западный климат)">Актобе</option>
-      <option value="Өскемен / Усть-Каменогорск (восточный регион, сейсмичность)">Өскемен (Усть-Каменогорск)</option>
-      <option value="Атырау (прикаспийский климат, особые грунты)">Атырау</option>
-      <option value="Тараз (сейсмический район, юг РК)">Тараз</option>
-    </select><br><br>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="home" data-i18n="tabHome" onclick="switchTab('home')"></button>
+      <button class="tab-btn" data-tab="checker" data-i18n="tabChecker" onclick="switchTab('checker')"></button>
+      <button class="tab-btn" data-tab="scale" data-i18n="tabScale" onclick="switchTab('scale')"></button>
+      <button class="tab-btn" data-tab="materials" data-i18n="tabMaterials" onclick="switchTab('materials')"></button>
+    </nav>
 
-    <label><b>3. Коротко напиши, что это за объект:</b></label><br>
-    <input type="text" id="notesInput" placeholder="Например: 3 этажа, жилой дом, эскиз" style="padding: 8px; width: 100%; max-width: 440px; color: #0f172a; border-radius: 6px; margin-top: 6px;" /><br><br>
+    <!-- ВКЛАДКА 1: ГЛАВНАЯ И НОВОСТИ -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="hero">
+        <h1>Planwise.ai</h1>
+        <p data-i18n="heroDesc"></p>
+        <div class="quick-actions">
+          <button class="btn-primary" data-i18n="ctaCheck" onclick="switchTab('checker')"></button>
+          <button class="btn-secondary" data-i18n="ctaScale" onclick="switchTab('scale')"></button>
+          <button class="btn-secondary" data-i18n="ctaMaterials" onclick="switchTab('materials')"></button>
+        </div>
+      </div>
 
-    <button onclick="checkDrawing()" id="btn" style="padding: 10px 22px; font-size: 15px; cursor: pointer; font-weight: bold; background: #38bdf8; color: #0f172a; border: none; border-radius: 8px;">
-      Проверить
-    </button>
+      <h2 class="section-title" data-i18n="newsTitle"></h2>
+      <div class="news-grid" id="newsGrid"></div>
+    </section>
 
-    <div id="result" style="margin-top: 22px; padding: 14px; background: #1e293b; border-radius: 10px; color: #e2e8f0;">
-      <span style="color: #94a3b8;">Здесь появятся карточки с результатами проверки...</span>
-    </div>
+    <!-- ВКЛАДКА 2: ПРОВЕРКА ЧЕРТЕЖА ПО НОРМАМ РК -->
+    <section id="tab-checker" class="tab-panel">
+      <div class="card">
+        <h2 style="margin-top: 0; color: var(--accent);" data-i18n="checkerTitle"></h2>
+        <p style="color: var(--muted); margin-top: 0;" data-i18n="checkerDesc"></p>
+
+        <div class="grid-2">
+          <div>
+            <label for="fileInput" data-i18n="lblFile"></label>
+            <input type="file" id="fileInput" accept="image/*" />
+          </div>
+          <div>
+            <label for="cityInput" data-i18n="lblCity"></label>
+            <select id="cityInput"></select>
+          </div>
+        </div>
+
+        <div style="margin-top: 14px;">
+          <label for="notesInput" data-i18n="lblNotes"></label>
+          <input type="text" id="notesInput" data-i18n-placeholder="phNotes" />
+        </div>
+
+        <div style="margin-top: 16px;">
+          <button class="btn-primary" id="checkBtn" data-i18n="btnCheck" onclick="checkDrawing()"></button>
+        </div>
+
+        <div id="checkerResult" class="result-box"></div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 3: КОНВЕРТЕР МАСШТАБОВ -->
+    <section id="tab-scale" class="tab-panel">
+      <div class="card">
+        <h2 style="margin-top: 0; color: var(--accent);" data-i18n="scaleTitle"></h2>
+        <p style="color: var(--muted); margin-top: 0;" data-i18n="scaleDesc"></p>
+
+        <div class="grid-2">
+          <div>
+            <label for="scaleFrom" data-i18n="lblScaleFrom"></label>
+            <select id="scaleFrom" onchange="calcScale()"></select>
+          </div>
+
+          <div>
+            <label for="scaleTo" data-i18n="lblScaleTo"></label>
+            <select id="scaleTo" onchange="calcScale()"></select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 14px;">
+          <div>
+            <label for="drawingSize" data-i18n="lblDrawingSize"></label>
+            <input type="number" id="drawingSize" value="120" step="any" oninput="calcScale()" />
+          </div>
+          <div>
+            <label for="drawingUnit" data-i18n="lblDrawingUnit"></label>
+            <select id="drawingUnit" onchange="calcScale()"></select>
+          </div>
+        </div>
+
+        <div class="kpi-row" id="scaleOutput"></div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 4: МАТЕРИАЛЫ ДЛЯ КОМНАТЫ И СМЕТА -->
+    <section id="tab-materials" class="tab-panel">
+      <div class="card">
+        <h2 style="margin-top: 0; color: var(--accent);" data-i18n="matTitle"></h2>
+        <p style="color: var(--muted); margin-top: 0;" data-i18n="matDesc"></p>
+
+        <div class="grid-3">
+          <div>
+            <label for="roomLength" data-i18n="lblLength"></label>
+            <input type="number" id="roomLength" value="5.0" step="0.1" min="0.1" oninput="calcMaterials()" />
+          </div>
+          <div>
+            <label for="roomWidth" data-i18n="lblWidth"></label>
+            <input type="number" id="roomWidth" value="4.0" step="0.1" min="0.1" oninput="calcMaterials()" />
+          </div>
+          <div>
+            <label for="roomHeight" data-i18n="lblHeight"></label>
+            <input type="number" id="roomHeight" value="2.8" step="0.1" min="0.5" oninput="calcMaterials()" />
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top: 14px;">
+          <div>
+            <label for="openingsArea" data-i18n="lblOpenings"></label>
+            <input type="number" id="openingsArea" value="3.5" step="0.1" min="0" oninput="calcMaterials()" />
+          </div>
+          <div>
+            <label for="wastePercent" data-i18n="lblWaste"></label>
+            <input type="number" id="wastePercent" value="10" step="1" min="0" max="50" oninput="calcMaterials()" />
+          </div>
+          <div>
+            <label for="currencyLabel" data-i18n="lblCurrency"></label>
+            <input type="text" id="currencyLabel" value="₸" oninput="calcMaterials()" />
+          </div>
+        </div>
+
+        <div class="kpi-row" id="roomMetrics"></div>
+
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thTake"></th>
+                <th data-i18n="thMaterial"></th>
+                <th data-i18n="thBasis"></th>
+                <th data-i18n="thQty"></th>
+                <th data-i18n="thPrice"></th>
+                <th data-i18n="thSum"></th>
+              </tr>
+            </thead>
+            <tbody id="materialsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="result-box" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <div style="font-size: 13px; color: var(--muted);" data-i18n="totalLabel"></div>
+            <div id="grandTotal" style="font-size: 26px; font-weight: 800; color: var(--ok);">0 ₸</div>
+          </div>
+          <button class="btn-secondary" data-i18n="btnResetPrices" onclick="resetPrices()"></button>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script>
+    const I18N = {
+      kk: {
+        htmlLang: "kk",
+        brandSub: "Сәулет интеллекті • ҚР нормалары • Масштабтар • Материалдар есебі",
+        tabHome: "Басты бет және жаңалықтар",
+        tabChecker: "ҚР нормаларын тексеру",
+        tabScale: "Масштабтар",
+        tabMaterials: "Материалдар және смета",
+        heroDesc: "Сәулет студенттері мен жобалаушыларға арналған жұмыс кеңістігі: сызбаларды ҚР құрылыс нормалары бойынша жедел тексеру, масштабтарды аудару және бөлме өлшемдері бойынша материалдарды баға кестесімен есептеу.",
+        ctaCheck: "Сызбаны тексеру",
+        ctaScale: "Масштабты аудару",
+        ctaMaterials: "Материалдарды есептеу",
+        newsTitle: "Сәулет саласындағы жаңалықтар мен трендтер",
+        checkerTitle: "Сызбаны ҚР нормалары бойынша тексеру",
+        checkerDesc: "Жоспар немесе сызба суретін жүктеңіз, ҚР қаласын таңдаңыз және нысанды қысқаша сипаттаңыз.",
+        lblFile: "1. Сызба суреті",
+        lblCity: "2. Қала / ҚР өңірі",
+        lblNotes: "3. Нысан сипаттамасы",
+        phNotes: "Мысалы: 3 қабат, тұрғын үй, эскиз",
+        btnCheck: "Тексеру",
+        checkerPlaceholder: "Тексеру нәтижесі бар карточкалар осында шығады...",
+        checkerLoading: "ЖИ сызбаны ҚР нормалары бойынша талдап жатыр...",
+        alertNoFile: "Алдымен сызба суретін таңдаңыз!",
+        serverError: "Сервер қатесі:",
+        scoreTitle: "ҚР нормалары бойынша қорытынды баға",
+        normFallback: "ҚР нормасы",
+        statusError: "Бұзушылық",
+        statusWarn: "Назар аударыңыз",
+        statusOk: "Сәйкес келеді",
+        labelComment: "Ескерту:",
+        labelFix: "Ұсыныс:",
+        scaleTitle: "Масштабтар арасында аудару",
+        scaleDesc: "Бастапқы масштабты, сызбадағы өлшемді және жаңа масштабты көрсетіңіз — нақты өлшем мен жаңа парақтағы өлшем есептеледі.",
+        lblScaleFrom: "Бастапқы масштаб (1 : N)",
+        lblScaleTo: "Мақсатты масштаб (1 : M)",
+        lblDrawingSize: "Бастапқы сызбадағы өлшем",
+        lblDrawingUnit: "Сызбадағы өлшем бірлігі",
+        unitMm: "миллиметр (мм)",
+        unitCm: "сантиметр (см)",
+        scaleRealM: "Нақты өлшем (метрмен)",
+        scaleRealMm: "Нақты өлшем (мм)",
+        scaleTargetMm: "1:{n} масштабында (мм)",
+        scaleTargetCm: "1:{n} масштабында (см)",
+        matTitle: "Бөлме өлшемдері бойынша материалдар есебі",
+        matDesc: "Бөлме өлшемдерін және қосымша қор пайызын енгізіңіз. Қажетті материалдарды белгілеңіз — бағаны тікелей кестеде өзгертуге болады.",
+        lblLength: "Бөлме ұзындығы (м)",
+        lblWidth: "Бөлме ені (м)",
+        lblHeight: "Төбе биіктігі (м)",
+        lblOpenings: "Ойықтар: терезе мен есік (м²)",
+        lblWaste: "Қиюға арналған қор (%)",
+        lblCurrency: "Валюта белгісі",
+        metricFloor: "Еден ауданы",
+        metricPerimeter: "Периметр",
+        metricWalls: "Қабырға ауданы (ойықсыз)",
+        metricFactor: "Қор коэффициенті (+{w}%)",
+        thTake: "Алу",
+        thMaterial: "Материал",
+        thBasis: "Есеп базасы",
+        thQty: "Қорымен",
+        thPrice: "Бағасы (өзгертуге болады)",
+        thSum: "Сомасы",
+        basisFloor: "Еден",
+        basisPerimeter: "Периметр",
+        basisWalls: "Қабырға (нетто)",
+        totalLabel: "Таңдалған материалдар бойынша жиыны (қорды ескере отырып)",
+        btnResetPrices: "Бастапқы бағаларды қайтару",
+        cities: [
+          { value: "Алматы (сейсмичность 9-10 баллов)", label: "Алматы" },
+          { value: "Астана (холодный климат, ветровой район)", label: "Астана" },
+          { value: "Шымкент (южная зона инсоляции, сейсмичность 7-8 баллов)", label: "Шымкент" },
+          { value: "Караганда (центральный регион, холодный климат)", label: "Қарағанды" },
+          { value: "Актобе (западный/северо-западный климат)", label: "Ақтөбе" },
+          { value: "Өскемен / Усть-Каменогорск (восточный регион, сейсмичность)", label: "Өскемен" },
+          { value: "Атырау (прикаспийский климат, особые грунты)", label: "Атырау" },
+          { value: "Тараз (сейсмический район, юг РК)", label: "Тараз" }
+        ],
+        scales: [
+          { v: "1", l: "1:1 (нақты өлшем)" },
+          { v: "10", l: "1:10 (торап / бөлшек)" },
+          { v: "20", l: "1:20 (фрагмент)" },
+          { v: "50", l: "1:50 (жоспар / қима)" },
+          { v: "100", l: "1:100 (қабат жоспары)" },
+          { v: "200", l: "1:200 (бас жоспар)" },
+          { v: "500", l: "1:500 (топотүсірілім)" },
+          { v: "1000", l: "1:1000 (жоспарлау)" }
+        ],
+        news: [
+          {
+            tag: "Урбанистика • ҚР",
+            date: "Желтоқсан 2026",
+            title: "Қоғамдық кеңістіктерді температура ауытқуына бейімдеу",
+            text: "Қазақстандағы абаттандыру жобаларында көлеңкелі перголалар, желден қорғайтын экрандар және еріген суды бұратын жабындар жиі қолданылады."
+          },
+          {
+            tag: "BIM және ЖИ",
+            date: "Желтоқсан 2026",
+            title: "Эскиз кезеңінде жоспарларды нормалармен жедел салыстыру",
+            text: "ЖИ-көмекшілер эвакуация, инсоляция және сейсмикалық үйлесім қателерін BIM-ге бергенге дейін ертерек байқауға көмектеседі."
+          },
+          {
+            tag: "Материалдар",
+            date: "Желтоқсан 2026",
+            title: "Шағын сәулет нысандарындағы модульдік шешімдер",
+            text: "Құрастырмалы элементтер мен зауыттық дәлдік алаңдағы қалдықты азайтып, павильондар мен шатырларды монтаждауды жеделдетеді."
+          }
+        ],
+        materials: {
+          floor_finish: "Ламинат / паркет тақтасы",
+          underlay: "Еден жабыны астындағы төсем",
+          plinth: "Еден ернеулігі (плинтус)",
+          wall_putty: "Қабырға сылағы (фиништік)",
+          wall_paint: "Қабырғаға арналған интерьер бояуы",
+          ceiling_paint: "Төбеге арналған бояу"
+        }
+      },
+      ru: {
+        htmlLang: "ru",
+        brandSub: "Архитектурный интеллект • Нормы РК • Масштабы • Расчёт материалов",
+        tabHome: "Главная и новости",
+        tabChecker: "Проверка норм РК",
+        tabScale: "Масштабы",
+        tabMaterials: "Материалы и смета",
+        heroDesc: "Рабочее пространство для студентов-архитекторов и проектировщиков: быстрая экспресс-проверка планов по нормам РК, перевод размеров между масштабами и расчёт материалов по габаритам комнаты с живой таблицей цен.",
+        ctaCheck: "Проверить чертёж",
+        ctaScale: "Перевести масштаб",
+        ctaMaterials: "Рассчитать материалы",
+        newsTitle: "Новости и тренды архитектуры",
+        checkerTitle: "Проверка чертежа по нормам РК",
+        checkerDesc: "Загрузи картинку плана или чертежа, выбери город РК и опиши объект.",
+        lblFile: "1. Картинка чертежа",
+        lblCity: "2. Город / регион РК",
+        lblNotes: "3. Описание объекта",
+        phNotes: "Например: 3 этажа, жилой дом, эскиз",
+        btnCheck: "Проверить",
+        checkerPlaceholder: "Здесь появятся карточки с результатами проверки...",
+        checkerLoading: "ИИ анализирует чертёж по нормам РК...",
+        alertNoFile: "Сначала выбери картинку чертежа!",
+        serverError: "Ошибка сервера:",
+        scoreTitle: "Итоговая оценка по нормам РК",
+        normFallback: "Норма РК",
+        statusError: "Нарушение",
+        statusWarn: "Внимание",
+        statusOk: "Соответствует",
+        labelComment: "Замечание:",
+        labelFix: "Рекомендация:",
+        scaleTitle: "Перевод между масштабами",
+        scaleDesc: "Укажи исходный масштаб, размер на чертеже и целевой масштаб — калькулятор посчитает реальный размер и размер на новом листе.",
+        lblScaleFrom: "Исходный масштаб (1 : N)",
+        lblScaleTo: "Целевой масштаб (1 : M)",
+        lblDrawingSize: "Размер на исходном чертеже",
+        lblDrawingUnit: "Единица измерения на чертеже",
+        unitMm: "миллиметры (мм)",
+        unitCm: "сантиметры (см)",
+        scaleRealM: "Реальный размер (в метрах)",
+        scaleRealMm: "Реальный размер (в мм)",
+        scaleTargetMm: "В масштабе 1:{n} (в мм)",
+        scaleTargetCm: "В масштабе 1:{n} (в см)",
+        matTitle: "Расчёт материалов по размерам комнаты",
+        matDesc: "Введи размеры комнаты и процент запаса. Отметь нужные материалы — количество и сумма пересчитаются автоматически. Цены можно менять прямо в таблице.",
+        lblLength: "Длина комнаты (м)",
+        lblWidth: "Ширина комнаты (м)",
+        lblHeight: "Высота потолка (м)",
+        lblOpenings: "Проёмы: окна и двери (м²)",
+        lblWaste: "Запас на подрезку (%)",
+        lblCurrency: "Валюта (подпись)",
+        metricFloor: "Площадь пола",
+        metricPerimeter: "Периметр",
+        metricWalls: "Площадь стен (минус проёмы)",
+        metricFactor: "Коэффициент запаса (+{w}%)",
+        thTake: "Брать",
+        thMaterial: "Материал",
+        thBasis: "База расчёта",
+        thQty: "С запасом",
+        thPrice: "Цена за ед. (можно править)",
+        thSum: "Сумма",
+        basisFloor: "Пол",
+        basisPerimeter: "Периметр",
+        basisWalls: "Стены (нетто)",
+        totalLabel: "Итого по выбранным материалам (с учётом запаса)",
+        btnResetPrices: "Сбросить цены по умолчанию",
+        cities: [
+          { value: "Алматы (сейсмичность 9-10 баллов)", label: "Алматы" },
+          { value: "Астана (холодный климат, ветровой район)", label: "Астана" },
+          { value: "Шымкент (южная зона инсоляции, сейсмичность 7-8 баллов)", label: "Шымкент" },
+          { value: "Караганда (центральный регион, холодный климат)", label: "Караганда" },
+          { value: "Актобе (западный/северо-западный климат)", label: "Актобе" },
+          { value: "Өскемен / Усть-Каменогорск (восточный регион, сейсмичность)", label: "Өскемен (Усть-Каменогорск)" },
+          { value: "Атырау (прикаспийский климат, особые грунты)", label: "Атырау" },
+          { value: "Тараз (сейсмический район, юг РК)", label: "Тараз" }
+        ],
+        scales: [
+          { v: "1", l: "1:1 (натуральная величина)" },
+          { v: "10", l: "1:10 (узел / деталь)" },
+          { v: "20", l: "1:20 (фрагмент / узел)" },
+          { v: "50", l: "1:50 (план / разрез)" },
+          { v: "100", l: "1:100 (поэтажный план)" },
+          { v: "200", l: "1:200 (генплан / квартал)" },
+          { v: "500", l: "1:500 (топосъёмка / генплан)" },
+          { v: "1000", l: "1:1000 (планировка)" }
+        ],
+        news: [
+          {
+            tag: "Урбанистика • РК",
+            date: "Декабрь 2026",
+            title: "Адаптация общественных пространств к перепадам температур",
+            text: "В проектах благоустройства в Казахстане всё чаще сочетают теневые пергола, ветрозащитные экраны и проницаемые покрытия для отвода талых и дождевых вод."
+          },
+          {
+            tag: "BIM и ИИ",
+            date: "Декабрь 2026",
+            title: "Автоматическая сверка планов с нормами на ранней стадии",
+            text: "Использование ИИ-ассистентов на этапе эскиза помогает быстрее замечать ошибки эвакуации, инсоляции и сейсмической компоновки до передачи в BIM."
+          },
+          {
+            tag: "Материалы",
+            date: "Декабрь 2026",
+            title: "Модульные и сборные решения в малых архитектурных формах",
+            text: "Сборные элементы и заводская точность сокращают отходы на площадке и ускоряют монтаж павильонов, навесов и городской мебели."
+          }
+        ],
+        materials: {
+          floor_finish: "Ламинат / паркетная доска",
+          underlay: "Подложка под напольное покрытие",
+          plinth: "Плинтус напольный",
+          wall_putty: "Шпаклёвка стен (финишная)",
+          wall_paint: "Краска интерьерная для стен",
+          ceiling_paint: "Краска для потолка"
+        }
+      },
+      en: {
+        htmlLang: "en",
+        brandSub: "Architectural AI • KZ Building Codes • Scales • Material Estimator",
+        tabHome: "Home & News",
+        tabChecker: "KZ Code Check",
+        tabScale: "Scale Converter",
+        tabMaterials: "Materials & Cost",
+        heroDesc: "Workspace for architecture students and designers: fast drawing review against Kazakhstan building codes, scale conversion, and room material calculation with an editable price table.",
+        ctaCheck: "Check Drawing",
+        ctaScale: "Convert Scale",
+        ctaMaterials: "Calculate Materials",
+        newsTitle: "Architecture News & Trends",
+        checkerTitle: "Drawing Check by Kazakhstan Codes",
+        checkerDesc: "Upload a plan or drawing image, pick a city in Kazakhstan, and describe the project.",
+        lblFile: "1. Drawing Image",
+        lblCity: "2. City / Region in KZ",
+        lblNotes: "3. Project Notes",
+        phNotes: "Example: 3 floors, residential house, concept sketch",
+        btnCheck: "Check",
+        checkerPlaceholder: "Check result cards will appear here...",
+        checkerLoading: "AI is analyzing the drawing against KZ codes...",
+        alertNoFile: "Please select a drawing image first!",
+        serverError: "Server error:",
+        scoreTitle: "Overall KZ Code Score",
+        normFallback: "KZ Code",
+        statusError: "Violation",
+        statusWarn: "Warning",
+        statusOk: "Compliant",
+        labelComment: "Finding:",
+        labelFix: "Recommendation:",
+        scaleTitle: "Drawing Scale Converter",
+        scaleDesc: "Choose the source scale, drawing measurement, and target scale to get real-world dimensions and size on the target sheet.",
+        lblScaleFrom: "Source Scale (1 : N)",
+        lblScaleTo: "Target Scale (1 : M)",
+        lblDrawingSize: "Size on Source Drawing",
+        lblDrawingUnit: "Drawing Measurement Unit",
+        unitMm: "millimeters (mm)",
+        unitCm: "centimeters (cm)",
+        scaleRealM: "Real Size (meters)",
+        scaleRealMm: "Real Size (mm)",
+        scaleTargetMm: "At 1:{n} Scale (mm)",
+        scaleTargetCm: "At 1:{n} Scale (cm)",
+        matTitle: "Room Material & Budget Calculator",
+        matDesc: "Enter room dimensions and waste percentage. Toggle materials and edit unit prices directly in the table.",
+        lblLength: "Room Length (m)",
+        lblWidth: "Room Width (m)",
+        lblHeight: "Ceiling Height (m)",
+        lblOpenings: "Openings: Windows & Doors (m²)",
+        lblWaste: "Waste Allowance (%)",
+        lblCurrency: "Currency Symbol",
+        metricFloor: "Floor Area",
+        metricPerimeter: "Perimeter",
+        metricWalls: "Wall Area (net of openings)",
+        metricFactor: "Waste Factor (+{w}%)",
+        thTake: "Include",
+        thMaterial: "Material",
+        thBasis: "Basis",
+        thQty: "With Waste",
+        thPrice: "Unit Price (editable)",
+        thSum: "Total",
+        basisFloor: "Floor",
+        basisPerimeter: "Perimeter",
+        basisWalls: "Walls (net)",
+        totalLabel: "Total for Selected Materials (including waste)",
+        btnResetPrices: "Reset Default Prices",
+        cities: [
+          { value: "Алматы (сейсмичность 9-10 баллов)", label: "Almaty" },
+          { value: "Астана (холодный климат, ветровой район)", label: "Astana" },
+          { value: "Шымкент (южная зона инсоляции, сейсмичность 7-8 баллов)", label: "Shymkent" },
+          { value: "Караганда (центральный регион, холодный климат)", label: "Karaganda" },
+          { value: "Актобе (западный/северо-западный климат)", label: "Aktobe" },
+          { value: "Өскемен / Усть-Каменогорск (восточный регион, сейсмичность)", label: "Oskemen" },
+          { value: "Атырау (прикаспийский климат, особые грунты)", label: "Atyrau" },
+          { value: "Тараз (сейсмический район, юг РК)", label: "Taraz" }
+        ],
+        scales: [
+          { v: "1", l: "1:1 (full size)" },
+          { v: "10", l: "1:10 (detail)" },
+          { v: "20", l: "1:20 (fragment)" },
+          { v: "50", l: "1:50 (plan / section)" },
+          { v: "100", l: "1:100 (floor plan)" },
+          { v: "200", l: "1:200 (site plan)" },
+          { v: "500", l: "1:500 (topography / site)" },
+          { v: "1000", l: "1:1000 (master plan)" }
+        ],
+        news: [
+          {
+            tag: "Urbanism • KZ",
+            date: "December 2026",
+            title: "Adapting Public Spaces to Temperature Swings",
+            text: "Public realm projects in Kazakhstan increasingly pair shaded pergolas and wind screens with permeable surfaces for meltwater and rain runoff."
+          },
+          {
+            tag: "BIM & AI",
+            date: "December 2026",
+            title: "Early Code Checks Before Full BIM Modeling",
+            text: "AI assistants during concept design help spot egress, daylighting, and seismic layout issues earlier before moving into detailed BIM."
+          },
+          {
+            tag: "Materials",
+            date: "December 2026",
+            title: "Modular & Prefab Solutions in Small Architecture",
+            text: "Prefabricated components and factory accuracy reduce site waste and speed up assembly for pavilions, canopies, and street furniture."
+          }
+        ],
+        materials: {
+          floor_finish: "Laminate / Hardwood Flooring",
+          underlay: "Floor Underlayment",
+          plinth: "Baseboard / Skirting",
+          wall_putty: "Wall Skim Coat / Putty",
+          wall_paint: "Interior Wall Paint",
+          ceiling_paint: "Ceiling Paint"
+        }
+      }
+    };
+
+    const DEFAULT_MATERIALS = [
+      { id: "floor_finish", basis: "floor", unit: "m²", price: 6500, checked: true },
+      { id: "underlay", basis: "floor", unit: "m²", price: 650, checked: true },
+      { id: "plinth", basis: "perimeter", unit: "m", price: 1400, checked: true },
+      { id: "wall_putty", basis: "wall_net", unit: "m²", price: 1200, checked: true },
+      { id: "wall_paint", basis: "wall_net", unit: "m²", price: 1800, checked: true },
+      { id: "ceiling_paint", basis: "floor", unit: "m²", price: 1600, checked: false }
+    ];
+
+    let currentLang = "ru";
+    let materialsState = JSON.parse(JSON.stringify(DEFAULT_MATERIALS));
+    let lastReportData = null;
+    let isChecking = false;
+
+    function t() {
+      return I18N[currentLang] || I18N.ru;
+    }
+
     function escapeHtml(text) {
       return String(text ?? "")
         .replace(/&/g, "&amp;")
@@ -48,115 +890,321 @@
         .replace(/"/g, "&quot;");
     }
 
-    function renderReport(data) {
-      if (data && data.error) {
-        return `<div style="color: #f87171;"><b>Ошибка сервера:</b> ${escapeHtml(data.error)}</div>`;
-      }
+    function populateSelectsPreservingValues() {
+      const tr = t();
 
+      const citySelect = document.getElementById("cityInput");
+      const prevCity = citySelect.value;
+      citySelect.innerHTML = tr.cities.map((c) => `<option value="${escapeHtml(c.value)}">${escapeHtml(c.label)}</option>`).join("");
+      if (prevCity) citySelect.value = prevCity;
+
+      const scaleFrom = document.getElementById("scaleFrom");
+      const scaleTo = document.getElementById("scaleTo");
+      const prevFrom = scaleFrom.value || "50";
+      const prevTo = scaleTo.value || "100";
+      const scaleOptionsHtml = tr.scales.map((s) => `<option value="${s.v}">${escapeHtml(s.l)}</option>`).join("");
+      scaleFrom.innerHTML = scaleOptionsHtml;
+      scaleTo.innerHTML = scaleOptionsHtml;
+      scaleFrom.value = prevFrom;
+      scaleTo.value = prevTo;
+
+      const unitSelect = document.getElementById("drawingUnit");
+      const prevUnit = unitSelect.value || "mm";
+      unitSelect.innerHTML = `
+        <option value="mm">${escapeHtml(tr.unitMm)}</option>
+        <option value="cm">${escapeHtml(tr.unitCm)}</option>
+      `;
+      unitSelect.value = prevUnit;
+    }
+
+    function applyTranslations() {
+      const tr = t();
+      document.documentElement.lang = tr.htmlLang;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (tr[key] !== undefined) el.textContent = tr[key];
+      });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (tr[key] !== undefined) el.placeholder = tr[key];
+      });
+
+      ["kk", "ru", "en"].forEach((code) => {
+        document.getElementById("lang-" + code).classList.toggle("active", code === currentLang);
+      });
+
+      populateSelectsPreservingValues();
+      renderNews();
+      calcScale();
+      calcMaterials();
+
+      const checkerResult = document.getElementById("checkerResult");
+      if (isChecking) {
+        checkerResult.innerHTML = `<span style="color: var(--accent);">${escapeHtml(tr.checkerLoading)}</span>`;
+      } else if (lastReportData) {
+        checkerResult.innerHTML = renderReport(lastReportData);
+      } else {
+        checkerResult.innerHTML = `<span style="color: var(--muted);">${escapeHtml(tr.checkerPlaceholder)}</span>`;
+      }
+    }
+
+    function setLang(lang) {
+      if (!I18N[lang]) return;
+      currentLang = lang;
+      applyTranslations();
+    }
+
+    function renderNews() {
+      const tr = t();
+      const grid = document.getElementById("newsGrid");
+      grid.innerHTML = tr.news.map((item) => `
+        <article class="news-card">
+          <div>
+            <div class="news-meta">
+              <span>${escapeHtml(item.tag)}</span>
+              <span>${escapeHtml(item.date)}</span>
+            </div>
+            <h3 style="margin-top: 8px;">${escapeHtml(item.title)}</h3>
+          </div>
+          <p>${escapeHtml(item.text)}</p>
+        </article>
+      `).join("");
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        panel.classList.toggle("active", panel.id === "tab-" + tabName);
+      });
+    }
+
+    // --- ПРОВЕРКА ЧЕРТЕЖА ---
+    function renderReport(data) {
+      const tr = t();
+      if (data && data.error) {
+        return `<div style="color: var(--err);"><b>${escapeHtml(tr.serverError)}</b> ${escapeHtml(data.error)}</div>`;
+      }
       if (!data || typeof data !== "object") {
         return `<pre style="white-space: pre-wrap; margin: 0;">${escapeHtml(String(data))}</pre>`;
       }
 
       const score = Number(data.score ?? 0);
-      let scoreColor = "#f87171";
-      if (score >= 80) scoreColor = "#4ade80";
-      else if (score >= 50) scoreColor = "#facc15";
+      let scoreColor = "var(--err)";
+      if (score >= 80) scoreColor = "var(--ok)";
+      else if (score >= 50) scoreColor = "var(--warn)";
 
       let html = `
-        <div style="padding: 14px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; margin-bottom: 14px;">
+        <div style="padding: 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 14px;">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
-            <span style="font-size: 13px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;">Итоговая оценка по нормам РК</span>
-            <span style="font-size: 24px; font-weight: bold; color: ${scoreColor};">${escapeHtml(score)} / 100</span>
+            <span style="font-size: 12px; color: var(--muted); text-transform: uppercase;">${escapeHtml(tr.scoreTitle)}</span>
+            <span style="font-size: 24px; font-weight: 800; color: ${scoreColor};">${escapeHtml(score)} / 100</span>
           </div>
-          ${data.summary ? `<p style="margin: 10px 0 0 0; line-height: 1.5; color: #e2e8f0;">${escapeHtml(data.summary)}</p>` : ""}
+          ${data.summary ? `<p style="margin: 10px 0 0; color: #e2e8f0;">${escapeHtml(data.summary)}</p>` : ""}
         </div>
       `;
 
       const checks = Array.isArray(data.checks) ? data.checks : [];
-      if (checks.length === 0) {
+      if (!checks.length) {
         return html + `<pre style="white-space: pre-wrap; margin: 0;">${escapeHtml(JSON.stringify(data, null, 2))}</pre>`;
       }
 
       html += `<div style="display: flex; flex-direction: column; gap: 12px;">`;
-
       for (const item of checks) {
-        const status = String(item.status || "warning").toLowerCase();
-        let borderColor = "#f59e0b";
-        let bgColor = "rgba(245, 158, 11, 0.08)";
-        let badgeBg = "rgba(245, 158, 11, 0.2)";
-        let badgeText = "#fbbf24";
-        let badgeLabel = "Внимание";
-
-        if (status === "error" || status === "fail") {
-          borderColor = "#ef4444";
-          bgColor = "rgba(239, 68, 68, 0.09)";
-          badgeBg = "rgba(239, 68, 68, 0.22)";
-          badgeText = "#f87171";
-          badgeLabel = "Нарушение";
-        } else if (status === "ok" || status === "pass") {
-          borderColor = "#22c55e";
-          bgColor = "rgba(34, 197, 94, 0.08)";
-          badgeBg = "rgba(34, 197, 94, 0.2)";
-          badgeText = "#4ade80";
-          badgeLabel = "Соответствует";
+        const st = String(item.status || "warning").toLowerCase();
+        let border = "#f59e0b", badgeBg = "rgba(245,158,11,0.2)", badgeColor = "#fbbf24", label = tr.statusWarn;
+        if (st === "error" || st === "fail") {
+          border = "#ef4444"; badgeBg = "rgba(239,68,68,0.22)"; badgeColor = "#f87171"; label = tr.statusError;
+        } else if (st === "ok" || st === "pass") {
+          border = "#22c55e"; badgeBg = "rgba(34,197,94,0.2)"; badgeColor = "#4ade80"; label = tr.statusOk;
         }
 
         html += `
-          <div style="padding: 14px; background: ${bgColor}; border-left: 4px solid ${borderColor}; border-top: 1px solid #334155; border-right: 1px solid #334155; border-bottom: 1px solid #334155; border-radius: 8px;">
+          <div style="padding: 14px; background: var(--panel); border-left: 4px solid ${border}; border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); border-radius: 10px;">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
               <div>
-                <strong style="color: #7dd3fc;">${escapeHtml(item.norm || "Норма РК")}</strong>
-                ${item.zone ? `<span style="color: #94a3b8;"> • ${escapeHtml(item.zone)}</span>` : ""}
+                <strong style="color: #7dd3fc;">${escapeHtml(item.norm || tr.normFallback)}</strong>
+                ${item.zone ? `<span style="color: var(--muted);"> • ${escapeHtml(item.zone)}</span>` : ""}
               </div>
-              <span style="padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: bold; background: ${badgeBg}; color: ${badgeText};">
-                ${escapeHtml(badgeLabel)}
-              </span>
+              <span class="badge" style="background: ${badgeBg}; color: ${badgeColor};">${escapeHtml(label)}</span>
             </div>
-
-            ${item.comment ? `<div style="margin-bottom: 8px; line-height: 1.45; color: #f1f5f9;"><b>Замечание:</b> ${escapeHtml(item.comment)}</div>` : ""}
-            ${item.fix ? `<div style="padding: 9px 11px; background: #0f172a; border-radius: 6px; line-height: 1.45; color: #cbd5e1;"><b>Рекомендация:</b> ${escapeHtml(item.fix)}</div>` : ""}
+            ${item.comment ? `<div style="margin-bottom: 8px;"><b>${escapeHtml(tr.labelComment)}</b> ${escapeHtml(item.comment)}</div>` : ""}
+            ${item.fix ? `<div style="padding: 9px 11px; background: #0b1220; border-radius: 8px; color: #cbd5e1;"><b>${escapeHtml(tr.labelFix)}</b> ${escapeHtml(item.fix)}</div>` : ""}
           </div>
         `;
       }
-
       html += `</div>`;
       return html;
     }
 
     async function checkDrawing() {
+      const tr = t();
       const fileInput = document.getElementById("fileInput");
-      const resultDiv = document.getElementById("result");
-      const btn = document.getElementById("btn");
+      const resultDiv = document.getElementById("checkerResult");
+      const btn = document.getElementById("checkBtn");
 
       if (!fileInput.files[0]) {
-        alert("Сначала выбери картинку чертежа!");
+        alert(tr.alertNoFile);
         return;
       }
 
+      isChecking = true;
+      lastReportData = null;
       btn.disabled = true;
-      btn.style.opacity = "0.6";
-      resultDiv.innerHTML = `<p style="margin: 0; color: #7dd3fc;">ИИ смотрит чертеж и проверяет нормы РК... Подожди несколько секунд.</p>`;
+      resultDiv.innerHTML = `<span style="color: var(--accent);">${escapeHtml(tr.checkerLoading)}</span>`;
 
       const formData = new FormData();
       formData.append("file", fileInput.files[0]);
       const city = document.getElementById("cityInput").value;
       const notes = document.getElementById("notesInput").value;
-      formData.append("notes", "Город: " + city + ". " + notes);
+      formData.append("notes", `City / Город: ${city}. Language / Язык: ${currentLang}. ${notes}`);
 
       try {
-        const response = await fetch("/api/check", {
-          method: "POST",
-          body: formData
-        });
-        const data = await response.json();
+        const res = await fetch("/api/check", { method: "POST", body: formData });
+        const data = await res.json();
+        lastReportData = data;
         resultDiv.innerHTML = renderReport(data);
       } catch (err) {
-        resultDiv.innerHTML = `<div style="color: #f87171;">Ошибка: ${escapeHtml(err)}</div>`;
+        const errObj = { error: String(err) };
+        lastReportData = errObj;
+        resultDiv.innerHTML = renderReport(errObj);
       } finally {
+        isChecking = false;
         btn.disabled = false;
-        btn.style.opacity = "1";
       }
     }
+
+    // --- МАСШТАБЫ ---
+    function calcScale() {
+      const tr = t();
+      const nFrom = Number(document.getElementById("scaleFrom").value) || 1;
+      const nTo = Number(document.getElementById("scaleTo").value) || 1;
+      const rawVal = Number(document.getElementById("drawingSize").value) || 0;
+      const unit = document.getElementById("drawingUnit").value;
+
+      const inputInMm = unit === "cm" ? rawVal * 10 : rawVal;
+      const realMm = inputInMm * nFrom;
+      const targetMm = realMm / nTo;
+
+      document.getElementById("scaleOutput").innerHTML = `
+        <div class="kpi">
+          <div class="kpi-label">${escapeHtml(tr.scaleRealM)}</div>
+          <div class="kpi-val">${(realMm / 1000).toFixed(3)} m</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">${escapeHtml(tr.scaleRealMm)}</div>
+          <div class="kpi-val">${Math.round(realMm)} mm</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">${escapeHtml(tr.scaleTargetMm.replace("{n}", nTo))}</div>
+          <div class="kpi-val">${targetMm.toFixed(1)} mm</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">${escapeHtml(tr.scaleTargetCm.replace("{n}", nTo))}</div>
+          <div class="kpi-val">${(targetMm / 10).toFixed(2)} cm</div>
+        </div>
+      `;
+    }
+
+    // --- МАТЕРИАЛЫ И СМЕТА ---
+    function getRoomGeometry() {
+      const l = Math.max(0.1, Number(document.getElementById("roomLength").value) || 0);
+      const w = Math.max(0.1, Number(document.getElementById("roomWidth").value) || 0);
+      const h = Math.max(0.5, Number(document.getElementById("roomHeight").value) || 0);
+      const openings = Math.max(0, Number(document.getElementById("openingsArea").value) || 0);
+      const waste = Math.max(0, Number(document.getElementById("wastePercent").value) || 0);
+
+      const floorArea = l * w;
+      const perimeter = 2 * (l + w);
+      const wallGross = perimeter * h;
+      const wallNet = Math.max(0, wallGross - openings);
+      const factor = 1 + waste / 100;
+
+      return { floorArea, perimeter, wallNet, factor, waste };
+    }
+
+    function calcMaterials() {
+      const tr = t();
+      const geo = getRoomGeometry();
+      const currency = document.getElementById("currencyLabel").value.trim() || "₸";
+
+      document.getElementById("roomMetrics").innerHTML = `
+        <div class="kpi">
+          <div class="kpi-label">${escapeHtml(tr.metricFloor)}</div>
+          <div class="kpi-val">${geo.floorArea.toFixed(2)} m²</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">${escapeHtml(tr.metricPerimeter)}</div>
+          <div class="kpi-val">${geo.perimeter.toFixed(2)} m</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">${escapeHtml(tr.metricWalls)}</div>
+          <div class="kpi-val">${geo.wallNet.toFixed(2)} m²</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">${escapeHtml(tr.metricFactor.replace("{w}", geo.waste))}</div>
+          <div class="kpi-val">×${geo.factor.toFixed(2)}</div>
+        </div>
+      `;
+
+      const tbody = document.getElementById("materialsTableBody");
+      let total = 0;
+
+      tbody.innerHTML = materialsState.map((mat, idx) => {
+        let baseQty = geo.floorArea;
+        let basisLabel = tr.basisFloor;
+        if (mat.basis === "perimeter") {
+          baseQty = geo.perimeter;
+          basisLabel = tr.basisPerimeter;
+        } else if (mat.basis === "wall_net") {
+          baseQty = geo.wallNet;
+          basisLabel = tr.basisWalls;
+        }
+
+        const qtyWithReserve = baseQty * geo.factor;
+        const rowSum = mat.checked ? qtyWithReserve * Number(mat.price || 0) : 0;
+        if (mat.checked) total += rowSum;
+
+        const matTitle = tr.materials[mat.id] || mat.id;
+
+        return `
+          <tr>
+            <td>
+              <input type="checkbox" ${mat.checked ? "checked" : ""} onchange="toggleMaterial(${idx}, this.checked)" />
+            </td>
+            <td><b>${escapeHtml(matTitle)}</b></td>
+            <td style="color: var(--muted);">${escapeHtml(basisLabel)} (${baseQty.toFixed(1)} ${escapeHtml(mat.unit)})</td>
+            <td><b>${qtyWithReserve.toFixed(2)} ${escapeHtml(mat.unit)}</b></td>
+            <td>
+              <input type="number" min="0" step="50" value="${escapeHtml(mat.price)}" oninput="updatePrice(${idx}, this.value)" />
+            </td>
+            <td><b>${Math.round(rowSum).toLocaleString("ru-RU")} ${escapeHtml(currency)}</b></td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("grandTotal").textContent = `${Math.round(total).toLocaleString("ru-RU")} ${currency}`;
+    }
+
+    function toggleMaterial(idx, checked) {
+      materialsState[idx].checked = checked;
+      calcMaterials();
+    }
+
+    function updatePrice(idx, val) {
+      materialsState[idx].price = Math.max(0, Number(val) || 0);
+      calcMaterials();
+    }
+
+    function resetPrices() {
+      materialsState = JSON.parse(JSON.stringify(DEFAULT_MATERIALS));
+      calcMaterials();
+    }
+
+    applyTranslations();
   </script>
 </body>
 </html>
