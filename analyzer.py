@@ -167,7 +167,26 @@ warning — недостаточно данных или требуется до
 
 
 def get_client(api_key: str):
-    return genai.Client(api_key=api_key)
+    """
+    Создаёт Gemini-клиент только с API-ключом Google AI Studio.
+    Не принимает OAuth access token / Bearer token.
+    """
+    if not isinstance(api_key, str) or not api_key.strip():
+        raise ValueError(
+            "Не найден GEMINI_API_KEY. Добавь API-ключ из Google AI Studio "
+            "в Secrets или переменные окружения."
+        )
+
+    key = api_key.strip().strip('"').strip("'")
+
+    if key.lower().startswith("bearer "):
+        raise ValueError(
+            "В GEMINI_API_KEY передан Bearer/OAuth-токен. "
+            "Нужен именно API key из Google AI Studio "
+            "(https://aistudio.google.com/app/apikey), без слова Bearer."
+        )
+
+    return genai.Client(api_key=key)
 
 
 def prepare_image(image_bytes: bytes):
@@ -417,8 +436,26 @@ def analyze_drawing_bytes(
         return normalize_report(data)
 
     except Exception as error:
+        error_text = str(error)
+        lowered = error_text.lower()
+
+        if (
+            "access_token_type_unsupported" in lowered
+            or "api key not valid" in lowered
+            or "unauthenticated" in lowered
+            or "401" in lowered
+        ):
+            error_text = (
+                "Gemini не принимает значение GEMINI_API_KEY. "
+                "Проверь, что добавлен именно API key из Google AI Studio "
+                "(https://aistudio.google.com/app/apikey), а не OAuth access token. "
+                "В настройках хостинга имя переменной должно быть GEMINI_API_KEY. "
+                "После замены секрета перезапусти или redeploy приложение. "
+                f"Ответ Google: {error_text}"
+            )
+
         return {
-            "error": f"Ошибка анализа: {str(error)}",
+            "error": f"Ошибка анализа: {error_text}",
             "summary": "",
             "score": 0,
             "checks": [],
