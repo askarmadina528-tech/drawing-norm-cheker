@@ -1,4 +1,5 @@
 import os
+import pandas as pd
 import streamlit as st
 from analyzer import analyze_drawing_bytes
 
@@ -6,142 +7,69 @@ st.set_page_config(
     page_title="Planwise.ai",
     page_icon="📐",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
 
+st.markdown(
+    """
+    <style>
+        .stApp {
+            background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.10), transparent 38%), #070d19;
+            color: #f1f5f9;
+        }
+        .hero-box {
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid #24324a;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(22, 32, 51, 0.96));
+            margin-bottom: 18px;
+        }
+        .hero-title {
+            font-size: 30px;
+            font-weight: 800;
+            color: #38bdf8;
+            margin: 0 0 8px 0;
+        }
+        .hero-sub {
+            color: #cbd5e1;
+            font-size: 15px;
+            margin: 0;
+            max-width: 820px;
+        }
+        .triad-card {
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid #24324a;
+            background: #0f172a;
+            height: 100%;
+        }
+        .triad-reason { border-left: 4px solid #f87171; }
+        .triad-solution { border-left: 4px solid #4ade80; }
+        .triad-limits { border-left: 4px solid #fbbf24; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+LANG_ORDER = ["kk", "ru", "en"]
+LANG_LABELS = {"kk": "ҚАЗ", "ru": "РУС", "en": "ENG"}
+
 TEXTS = {
-    "ru": {
-        "brand_sub": "Архитектурный интеллект • Нормы РК • Масштабы • Расчёт материалов",
-        "lang_label": "Язык / Тіл / Language",
-        "tabs": [
-            "Главная и новости",
-            "Проверка норм РК",
-            "Масштабы",
-            "Материалы и смета",
-        ],
-        "hero_desc": (
-            "Рабочее пространство Planwise.ai для студентов-архитекторов и проектировщиков: "
-            "экспресс-проверка планов по нормам РК, перевод масштабов и расчёт материалов "
-            "по размерам комнаты с редактируемой таблицей цен."
-        ),
-        "news_title": "Новости и тренды архитектуры",
-        "news": [
-            (
-                "Урбанистика • РК",
-                "Декабрь 2026",
-                "Адаптация общественных пространств к перепадам температур",
-                "В проектах благоустройства в Казахстане всё чаще сочетают теневые перголы, ветрозащитные экраны и проницаемые покрытия для отвода талых и дождевых вод.",
-            ),
-            (
-                "BIM и ИИ",
-                "Декабрь 2026",
-                "Автоматическая сверка планов с нормами на ранней стадии",
-                "Использование ИИ-ассистентов на этапе эскиза помогает быстрее замечать ошибки эвакуации, инсоляции и сейсмической компоновки до передачи в BIM.",
-            ),
-            (
-                "Материалы",
-                "Декабрь 2026",
-                "Модульные и сборные решения в малых архитектурных формах",
-                "Сборные элементы и заводская точность сокращают отходы на площадке и ускоряют монтаж павильонов, навесов и городской мебели.",
-            ),
-        ],
-        "checker_title": "Проверка чертежа по нормам РК",
-        "checker_desc": "Загрузи картинку плана или чертежа, выбери город РК и опиши объект.",
-        "lbl_file": "1. Картинка чертежа",
-        "lbl_city": "2. Город / регион РК",
-        "lbl_notes": "3. Описание объекта",
-        "ph_notes": "Например: 3 этажа, жилой дом, эскиз",
-        "btn_check": "Проверить",
-        "no_file": "Сначала загрузи картинку чертежа.",
-        "no_key": "Не найден GEMINI_API_KEY. Добавь его в Secrets / Environment Variables.",
-        "spinner": "ИИ анализирует чертёж по нормам РК...",
-        "score_label": "Итоговая оценка по нормам РК",
-        "status_map": {
-            "error": ("Нарушение", "🔴"),
-            "fail": ("Нарушение", "🔴"),
-            "ok": ("Соответствует", "🟢"),
-            "pass": ("Соответствует", "🟢"),
-            "warning": ("Внимание", "🟡"),
-        },
-        "lbl_comment": "Замечание",
-        "lbl_fix": "Рекомендация",
-        "scale_title": "Перевод между масштабами",
-        "scale_desc": "Укажи исходный масштаб, размер на чертеже и целевой масштаб.",
-        "lbl_scale_from": "Исходный масштаб (1 : N)",
-        "lbl_scale_to": "Целевой масштаб (1 : M)",
-        "lbl_size": "Размер на исходном чертеже",
-        "lbl_unit": "Единица измерения",
-        "units": {"mm": "миллиметры (мм)", "cm": "сантиметры (см)"},
-        "scales": {
-            1: "1:1 (натуральная величина)",
-            10: "1:10 (узел / деталь)",
-            20: "1:20 (фрагмент / узел)",
-            50: "1:50 (план / разрез)",
-            100: "1:100 (поэтажный план)",
-            200: "1:200 (генплан / квартал)",
-            500: "1:500 (топосъёмка / генплан)",
-            1000: "1:1000 (планировка)",
-        },
-        "m_real_m": "Реальный размер (м)",
-        "m_real_mm": "Реальный размер (мм)",
-        "m_target_mm": "В масштабе 1:{n} (мм)",
-        "m_target_cm": "В масштабе 1:{n} (см)",
-        "mat_title": "Расчёт материалов по размерам комнаты",
-        "mat_desc": "Введи габариты комнаты и запас. Цены можно менять прямо в таблице.",
-        "lbl_len": "Длина комнаты (м)",
-        "lbl_wid": "Ширина комнаты (м)",
-        "lbl_hei": "Высота потолка (м)",
-        "lbl_open": "Проёмы: окна и двери (м²)",
-        "lbl_waste": "Запас на подрезку (%)",
-        "lbl_curr": "Валюта",
-        "m_floor": "Площадь пола",
-        "m_perim": "Периметр",
-        "m_walls": "Стены (минус проёмы)",
-        "m_factor": "Запас",
-        "col_take": "Брать",
-        "col_name": "Материал",
-        "col_basis": "База",
-        "col_qty": "С запасом",
-        "col_price": "Цена за ед.",
-        "col_sum": "Сумма",
-        "basis_labels": {
-            "floor": "Пол",
-            "perimeter": "Периметр",
-            "wall_net": "Стены (нетто)",
-        },
-        "mat_names": {
-            "floor_finish": "Ламинат / паркетная доска",
-            "underlay": "Подложка под напольное покрытие",
-            "plinth": "Плинтус напольный",
-            "wall_putty": "Шпаклёвка стен (финишная)",
-            "wall_paint": "Краска интерьерная для стен",
-            "ceiling_paint": "Краска для потолка",
-        },
-        "total_label": "Итого по выбранным материалам (с запасом)",
-        "btn_reset": "Сбросить цены по умолчанию",
-        "cities": [
-            ("Алматы", "Алматы (сейсмичность 9-10 баллов)"),
-            ("Астана", "Астана (холодный климат, ветровой район)"),
-            ("Шымкент", "Шымкент (южная зона инсоляции, сейсмичность 7-8 баллов)"),
-            ("Караганда", "Караганда (центральный регион, холодный климат)"),
-            ("Актобе", "Актобе (западный/северо-западный климат)"),
-            ("Өскемен (Усть-Каменогорск)", "Өскемен / Усть-Каменогорск (восточный регион, сейсмичность)"),
-            ("Атырау", "Атырау (прикаспийский климат, особые грунты)"),
-            ("Тараз", "Тараз (сейсмический район, юг РК)"),
-        ],
-    },
     "kk": {
-        "brand_sub": "Сәулет интеллекті • ҚР нормалары • Масштабтар • Материалдар есебі",
+        "brand_sub": "Сәулет интеллекті • ҚР нормалары • Масштабтар • Смета • AI Design Assistant",
+        "menu_title": "Мәзір",
         "lang_label": "Тіл / Язык / Language",
-        "tabs": [
-            "Басты бет және жаңалықтар",
-            "ҚР нормаларын тексеру",
-            "Масштабтар",
-            "Материалдар және смета",
-        ],
+        "nav": {
+            "home": "Басты бет және жаңалықтар",
+            "checker": "ҚР нормаларын тексеру",
+            "scale": "Масштабтар",
+            "materials": "Материалдар және смета",
+            "assistant": "AI Design Assistant",
+        },
         "hero_desc": (
-            "Planwise.ai сәулет студенттері мен жобалаушыларға арналған жұмыс кеңістігі: "
-            "сызбаларды ҚР нормалары бойынша тексеру, масштабтарды аудару және "
-            "бөлме өлшемдері бойынша материалдарды баға кестесімен есептеу."
+            "Planwise.ai — сәулет студенттері мен жобалаушыларға арналған бірыңғай жұмыс кеңістігі: "
+            "сызбаларды ҚР нормалары бойынша тексеру, масштабтарды аудару, бөлме материалдарын есептеу "
+            "және жобалау шешімдерін талдайтын AI Design Assistant."
         ),
         "news_title": "Сәулет саласындағы жаңалықтар мен трендтер",
         "news": [
@@ -172,7 +100,7 @@ TEXTS = {
         "ph_notes": "Мысалы: 3 қабат, тұрғын үй, эскиз",
         "btn_check": "Тексеру",
         "no_file": "Алдымен сызба суретін жүктеңіз.",
-        "no_key": "GEMINI_API_KEY табылмады. Баптауларға енгізіңіз.",
+        "no_key": "GEMINI_API_KEY табылмады. Secrets немесе Environment Variables баптауына енгізіңіз.",
         "spinner": "ЖИ сызбаны ҚР нормалары бойынша талдап жатыр...",
         "score_label": "ҚР нормалары бойынша қорытынды баға",
         "status_map": {
@@ -222,7 +150,6 @@ TEXTS = {
         "col_basis": "База",
         "col_qty": "Қорымен",
         "col_price": "Бағасы",
-        "col_sum": "Сомасы",
         "basis_labels": {
             "floor": "Еден",
             "perimeter": "Периметр",
@@ -238,6 +165,35 @@ TEXTS = {
         },
         "total_label": "Таңдалған материалдар бойынша жиыны (қорымен)",
         "btn_reset": "Бастапқы бағаларды қайтару",
+        "assistant_title": "AI Design Assistant — жобалаушы көмекшісі",
+        "assistant_desc": (
+            "Талдау нәтижесі немесе таңдалған аймақ бойынша сұрақ қойыңыз. "
+            "Жүйе міндетті түрде үш бөлікті көрсетеді: мәселенің себебі, ықтимал шешім және оның шектеулері."
+        ),
+        "assistant_note": (
+            "Маңызды айырмашылық: YOLO — визуалды нысандар мен аймақтарды тану моделі, ол сәулетші сияқты кеңес бермейді. "
+            "AI Design Assistant үшін жобалау ережелерінің логикасы мен тілдік талдау қолданылады."
+        ),
+        "lbl_zone_ctx": "Талданатын аймақ / бөлме",
+        "lbl_preset_q": "Дайын сұрақтар",
+        "lbl_custom_q": "Немесе өз сұрағыңызды жазыңыз",
+        "btn_ask": "Талдау жасау",
+        "lbl_reason": "1. Мәселенің себебі",
+        "lbl_solution": "2. Ықтимал шешім",
+        "lbl_limits": "3. Шектеулері",
+        "preset_questions": [
+            "Неге бұл бөлме тиімсіз деп белгіленді?",
+            "Кіреберісті қалай тиімді ұйымдастыруға болады?",
+            "Қай бөлмені жұмыс орны ретінде пайдалануға болады?",
+            "Есіктің ашылу бағытын өзгерту қандай артықшылық береді?",
+        ],
+        "zones": [
+            "Room 9 / Кіреберіс және дәліз аймағы",
+            "02.02 STUDIO (студия-бөлме)",
+            "02.03 2B-1.1 (екі бөлмелі блок)",
+            "CORRIDOR (ортақ дәліз)",
+            "LIFT LOBBY (лифт холлы)",
+        ],
         "cities": [
             ("Алматы", "Алматы (сейсмичность 9-10 баллов)"),
             ("Астана", "Астана (холодный климат, ветровой район)"),
@@ -249,19 +205,171 @@ TEXTS = {
             ("Тараз", "Тараз (сейсмический район, юг РК)"),
         ],
     },
-    "en": {
-        "brand_sub": "Architectural AI • KZ Building Codes • Scales • Material Estimator",
-        "lang_label": "Language / Язык / Тіл",
-        "tabs": [
-            "Home & News",
-            "KZ Code Check",
-            "Scale Converter",
-            "Materials & Cost",
-        ],
+    "ru": {
+        "brand_sub": "Архитектурный интеллект • Нормы РК • Масштабы • Смета • AI Design Assistant",
+        "menu_title": "Навигация",
+        "lang_label": "Язык / Тіл / Language",
+        "nav": {
+            "home": "Главная и новости",
+            "checker": "Проверка норм РК",
+            "scale": "Масштабы",
+            "materials": "Материалы и смета",
+            "assistant": "AI Design Assistant",
+        },
         "hero_desc": (
-            "Planwise.ai workspace for architecture students and designers: "
-            "quick drawing review against Kazakhstan building codes, scale conversion, "
-            "and room material calculation with an editable price table."
+            "Planwise.ai — единое рабочее пространство для студентов-архитекторов и проектировщиков: "
+            "проверка чертежей по нормам РК, перевод масштабов, расчёт материалов по габаритам комнаты "
+            "и AI Design Assistant для разбора планировочных решений."
+        ),
+        "news_title": "Новости и тренды архитектуры",
+        "news": [
+            (
+                "Урбанистика • РК",
+                "Декабрь 2026",
+                "Адаптация общественных пространств к перепадам температур",
+                "В проектах благоустройства в Казахстане всё чаще сочетают теневые перголы, ветрозащитные экраны и проницаемые покрытия для отвода талых и дождевых вод.",
+            ),
+            (
+                "BIM и ИИ",
+                "Декабрь 2026",
+                "Автоматическая сверка планов с нормами на ранней стадии",
+                "Использование ИИ-ассистентов на этапе эскиза помогает быстрее замечать ошибки эвакуации, инсоляции и сейсмической компоновки до передачи в BIM.",
+            ),
+            (
+                "Материалы",
+                "Декабрь 2026",
+                "Модульные и сборные решения в малых архитектурных формах",
+                "Сборные элементы и заводская точность сокращают отходы на площадке и ускоряют монтаж павильонов, навесов и городской мебели.",
+            ),
+        ],
+        "checker_title": "Проверка чертежа по нормам РК",
+        "checker_desc": "Загрузи картинку плана или чертежа, выбери город РК и опиши объект.",
+        "lbl_file": "1. Картинка чертежа",
+        "lbl_city": "2. Город / регион РК",
+        "lbl_notes": "3. Описание объекта",
+        "ph_notes": "Например: 3 этажа, жилой дом, эскиз",
+        "btn_check": "Проверить",
+        "no_file": "Сначала загрузи картинку чертежа.",
+        "no_key": "Не найден GEMINI_API_KEY. Добавь его в Secrets или Environment Variables.",
+        "spinner": "ИИ анализирует чертёж по нормам РК...",
+        "score_label": "Итоговая оценка по нормам РК",
+        "status_map": {
+            "error": ("Нарушение", "🔴"),
+            "fail": ("Нарушение", "🔴"),
+            "ok": ("Соответствует", "🟢"),
+            "pass": ("Соответствует", "🟢"),
+            "warning": ("Внимание", "🟡"),
+        },
+        "lbl_comment": "Замечание",
+        "lbl_fix": "Рекомендация",
+        "scale_title": "Перевод между масштабами",
+        "scale_desc": "Укажи исходный масштаб, размер на чертеже и целевой масштаб.",
+        "lbl_scale_from": "Исходный масштаб (1 : N)",
+        "lbl_scale_to": "Целевой масштаб (1 : M)",
+        "lbl_size": "Размер на исходном чертеже",
+        "lbl_unit": "Единица измерения",
+        "units": {"mm": "миллиметры (мм)", "cm": "сантиметры (см)"},
+        "scales": {
+            1: "1:1 (натуральная величина)",
+            10: "1:10 (узел / деталь)",
+            20: "1:20 (фрагмент / узел)",
+            50: "1:50 (план / разрез)",
+            100: "1:100 (поэтажный план)",
+            200: "1:200 (генплан / квартал)",
+            500: "1:500 (топосъёмка / генплан)",
+            1000: "1:1000 (планировка)",
+        },
+        "m_real_m": "Реальный размер (м)",
+        "m_real_mm": "Реальный размер (мм)",
+        "m_target_mm": "В масштабе 1:{n} (мм)",
+        "m_target_cm": "В масштабе 1:{n} (см)",
+        "mat_title": "Расчёт материалов по размерам комнаты",
+        "mat_desc": "Введи габариты комнаты и запас. Цены можно менять прямо в таблице.",
+        "lbl_len": "Длина комнаты (м)",
+        "lbl_wid": "Ширина комнаты (м)",
+        "lbl_hei": "Высота потолка (м)",
+        "lbl_open": "Проёмы: окна и двери (м²)",
+        "lbl_waste": "Запас на подрезку (%)",
+        "lbl_curr": "Валюта",
+        "m_floor": "Площадь пола",
+        "m_perim": "Периметр",
+        "m_walls": "Стены (минус проёмы)",
+        "m_factor": "Запас",
+        "col_take": "Брать",
+        "col_name": "Материал",
+        "col_basis": "База",
+        "col_qty": "С запасом",
+        "col_price": "Цена за ед.",
+        "basis_labels": {
+            "floor": "Пол",
+            "perimeter": "Периметр",
+            "wall_net": "Стены (нетто)",
+        },
+        "mat_names": {
+            "floor_finish": "Ламинат / паркетная доска",
+            "underlay": "Подложка под напольное покрытие",
+            "plinth": "Плинтус напольный",
+            "wall_putty": "Шпаклёвка стен (финишная)",
+            "wall_paint": "Краска интерьерная для стен",
+            "ceiling_paint": "Краска для потолка",
+        },
+        "total_label": "Итого по выбранным материалам (с запасом)",
+        "btn_reset": "Сбросить цены по умолчанию",
+        "assistant_title": "AI Design Assistant — помощник проектировщика",
+        "assistant_desc": (
+            "Задай вопрос по результатам анализа или выбранной зоне плана. "
+            "Система всегда показывает три блока: причину проблемы, возможное решение и его ограничения."
+        ),
+        "assistant_note": (
+            "Важное различие: YOLO — это модель распознавания визуальных объектов и зон, она не консультирует как архитектор. "
+            "Для AI Design Assistant используется логика правил проектирования и языковая модель."
+        ),
+        "lbl_zone_ctx": "Зона / помещение на плане",
+        "lbl_preset_q": "Быстрые вопросы",
+        "lbl_custom_q": "Или напиши свой вопрос",
+        "btn_ask": "Разобрать вопрос",
+        "lbl_reason": "1. Причина проблемы",
+        "lbl_solution": "2. Возможное решение",
+        "lbl_limits": "3. Ограничения решения",
+        "preset_questions": [
+            "Неге бұл бөлме тиімсіз деп белгіленді? (Почему эта комната отмечена как неэффективная?)",
+            "Кіреберісті қалай тиімді ұйымдастыруға болады? (Как эффективно организовать прихожую?)",
+            "Қай бөлмені жұмыс орны ретінде пайдалануға болады? (Какую комнату лучше использовать под рабочее место?)",
+            "Есіктің ашылу бағытын өзгерту қандай артықшылық береді? (Что даст изменение направления открывания двери?)",
+        ],
+        "zones": [
+            "Room 9 / Входная и транзитная зона",
+            "02.02 STUDIO (студия)",
+            "02.03 2B-1.1 (двухкомнатный блок)",
+            "CORRIDOR (общий коридор)",
+            "LIFT LOBBY (лифтовый холл)",
+        ],
+        "cities": [
+            ("Алматы", "Алматы (сейсмичность 9-10 баллов)"),
+            ("Астана", "Астана (холодный климат, ветровой район)"),
+            ("Шымкент", "Шымкент (южная зона инсоляции, сейсмичность 7-8 баллов)"),
+            ("Караганда", "Караганда (центральный регион, холодный климат)"),
+            ("Актобе", "Актобе (западный/северо-западный климат)"),
+            ("Өскемен (Усть-Каменогорск)", "Өскемен / Усть-Каменогорск (восточный регион, сейсмичность)"),
+            ("Атырау", "Атырау (прикаспийский климат, особые грунты)"),
+            ("Тараз", "Тараз (сейсмический район, юг РК)"),
+        ],
+    },
+    "en": {
+        "brand_sub": "Architectural AI • KZ Codes • Scales • Cost Estimator • AI Design Assistant",
+        "menu_title": "Navigation",
+        "lang_label": "Language / Язык / Тіл",
+        "nav": {
+            "home": "Home & News",
+            "checker": "KZ Code Check",
+            "scale": "Scale Converter",
+            "materials": "Materials & Cost",
+            "assistant": "AI Design Assistant",
+        },
+        "hero_desc": (
+            "Planwise.ai is a unified workspace for architecture students and designers: "
+            "drawing checks against Kazakhstan codes, scale conversion, room material estimation, "
+            "and AI Design Assistant for spatial trade-off analysis."
         ),
         "news_title": "Architecture News & Trends",
         "news": [
@@ -292,7 +400,7 @@ TEXTS = {
         "ph_notes": "Example: 3 floors, residential house, concept sketch",
         "btn_check": "Check",
         "no_file": "Please upload a drawing image first.",
-        "no_key": "GEMINI_API_KEY is missing. Add it to Secrets / Environment Variables.",
+        "no_key": "GEMINI_API_KEY is missing. Add it to Secrets or Environment Variables.",
         "spinner": "AI is analyzing the drawing against KZ codes...",
         "score_label": "Overall KZ Code Score",
         "status_map": {
@@ -342,7 +450,6 @@ TEXTS = {
         "col_basis": "Basis",
         "col_qty": "With Waste",
         "col_price": "Unit Price",
-        "col_sum": "Total",
         "basis_labels": {
             "floor": "Floor",
             "perimeter": "Perimeter",
@@ -358,6 +465,35 @@ TEXTS = {
         },
         "total_label": "Total for Selected Materials (with waste)",
         "btn_reset": "Reset Default Prices",
+        "assistant_title": "AI Design Assistant — Spatial Advisor",
+        "assistant_desc": (
+            "Ask a question about the layout analysis or a selected zone. "
+            "The response always breaks down root cause, a possible design solution, and its constraints."
+        ),
+        "assistant_note": (
+            "Key distinction: YOLO detects visual objects and zones on plans; it is not an architectural advisor. "
+            "AI Design Assistant combines design rule logic with language reasoning."
+        ),
+        "lbl_zone_ctx": "Plan zone / room",
+        "lbl_preset_q": "Sample questions",
+        "lbl_custom_q": "Or type your own question",
+        "btn_ask": "Analyze",
+        "lbl_reason": "1. Root Cause of the Issue",
+        "lbl_solution": "2. Possible Design Solution",
+        "lbl_limits": "3. Constraints & Trade-offs",
+        "preset_questions": [
+            "Why is this room marked as inefficient? (Неге бұл бөлме тиімсіз деп белгіленді?)",
+            "How can the entrance area be organized efficiently? (Кіреберісті қалай тиімді ұйымдастыруға болады?)",
+            "Which room can serve as a workspace? (Қай бөлмені жұмыс орны ретінде пайдалануға болады?)",
+            "What advantage does changing door swing direction provide? (Есіктің ашылу бағытын өзгерту қандай артықшылық береді?)",
+        ],
+        "zones": [
+            "Room 9 / Entry & Transition Zone",
+            "02.02 STUDIO",
+            "02.03 2B-1.1 (two-bedroom unit)",
+            "CORRIDOR (shared corridor)",
+            "LIFT LOBBY",
+        ],
         "cities": [
             ("Almaty", "Алматы (сейсмичность 9-10 баллов)"),
             ("Astana", "Астана (холодный климат, ветровой район)"),
@@ -400,8 +536,201 @@ def get_api_key() -> str | None:
         return None
 
 
+def build_design_triad(zone: str, question: str, lang: str) -> dict[str, str]:
+    q_low = question.lower()
+
+    is_entry = any(k in q_low for k in ["кіреберіс", "прихож", "entrance", "entry", "room 9", "кіру", "вход"])
+    is_work = any(k in q_low for k in ["жұмыс", "рабоч", "workspace", "office", "кабинет", "оқу"])
+    is_door = any(k in q_low for k in ["есік", "двер", "door", "ашылу", "открыван", "swing"])
+
+    if lang == "kk":
+        if is_door:
+            return {
+                "reason": (
+                    f"«{zone}» аймағында есіктің ағымдағы ашылу бағыты өту жолының бір бөлігін жауып тұруы мүмкін "
+                    "немесе жақын тұрған жиһазбен/ажыратқышпен қиылысады."
+                ),
+                "solution": (
+                    "Есік жапқышының ілмегін немесе ашылу бағытын қозғалыс ағынына қарай (немесе бос қабырғаға қарай) "
+                    "ауыстырып, өту жолындағы «өлі» аймақты азайту."
+                ),
+                "limits": (
+                    "Өрт қауіпсіздігі мен эвакуация нормаларына қайшы келмеуі керек; көрші бөлмеге ашылғанда "
+                    "өту ені (әдетте кемінде 800–900 мм) тарылмауы және қабырғаның көтергіштік/инженерлік тораптарына тимеуі қажет."
+                ),
+            }
+        if is_entry:
+            return {
+                "reason": (
+                    f"«{zone}» аймағында сыртқы киім, аяқ киім және транзит ағындары бір нүктеде тоғысса, "
+                    "кеңістік тарылып, кір/лас аймақ ішкі бөлмелерге таралады."
+                ),
+                "solution": (
+                    "Кіреберісті ашық/жабық шкаф, орындық және аяқ киім аймағымен аймақтау; "
+                    "кір аймағын таза транзит жолынан бедер немесе еден жабыны арқылы ажырату."
+                ),
+                "limits": (
+                    "Тар дәлізде терең шкафтар (600 мм) өту жолын бітеп тастауы мүмкін — тереңдігі 350–400 мм модульдерді "
+                    "немесе жиналмалы шешімдерді қарастыру қажет."
+                ),
+            }
+        if is_work:
+            return {
+                "reason": (
+                    f"«{zone}» аймағында өтпелі қозғалыс көп болса немесе табиғи жарық/тыныштық жетіспесе, "
+                    "ұзақ отырып жұмыс істеуге қолайсыз болады."
+                ),
+                "solution": (
+                    "Үстелді табиғи жарық бүйірден (көбіне сол жақтан) түсетін тыныш бұрышқа орналастырып, "
+                    "өтпелі жолдан бөлу және розеткалар мен жарықтандыруды жұмыс үстеліне бағыттау."
+                ),
+                "limits": (
+                    "Терезе алдына үстел қою радиатор конвекциясын немесе терезені толық ашуды шектеуі мүмкін; "
+                    "экранға тікелей түсетін күн сәулесі мен шағылысуды ескеру керек."
+                ),
+            }
+        return {
+            "reason": (
+                f"«{zone}» бөлмесінің геометриясы, өтпелі жолдардың көптігі немесе пайдалы ауданның "
+                "қатынасы функционалдық мақсатына толық сай келмеуі мүмкін."
+            ),
+            "solution": (
+                "Функциясын нақтылап, жиһаз бен өту жолдарын қайта үйлестіру: артық дәлізді қысқартып, "
+                "сақтау жүйесі мен жұмыс/демалыс аймақтарын нақты бөлу."
+            ),
+            "limits": (
+                "Көтергіш қабырғаларды, стояктарды, желдету шахталарын және ҚР құрылыс нормаларындағы "
+                "инсоляция, аудандастыру мен өрт қауіпсіздігі талаптарын бұзуға болмайды."
+            ),
+        }
+
+    if lang == "en":
+        if is_door:
+            return {
+                "reason": (
+                    f"In '{zone}', the current door swing may overlap circulation clearance or collide with "
+                    "adjacent furniture, switches, or circulation paths."
+                ),
+                "solution": (
+                    "Re-orient the door swing toward a clear wall or along the circulation flow to free up "
+                    "usable floor area near the threshold."
+                ),
+                "limits": (
+                    "Must comply with egress and safety rules, preserve clear passage width, and avoid "
+                    "clashing with structural walls, risers, or adjacent openings."
+                ),
+            }
+        if is_entry:
+            return {
+                "reason": (
+                    f"In '{zone}', when coat storage, footwear, and through-traffic overlap, tight pinch points "
+                    "form and dirt/moisture can track inward."
+                ),
+                "solution": (
+                    "Zone the entry with a seating bench, coat/shoe storage, and a distinct transition surface "
+                    "separated from primary circulation."
+                ),
+                "limits": (
+                    "Deep 600 mm wardrobes can choke narrow entryways; shallower storage (350–400 mm) or "
+                    "recessed niches may be required to keep clear walkway width."
+                ),
+            }
+        if is_work:
+            return {
+                "reason": (
+                    f"In '{zone}', heavy circulation, glare, or noise exposure can reduce focus if a desk is "
+                    "placed directly in a busy path."
+                ),
+                "solution": (
+                    "Position the workstation in a quieter corner with side daylighting (ideally from the left "
+                    "for right-handed writing) and dedicated task lighting."
+                ),
+                "limits": (
+                    "Desks against windows can block radiators or window operation; monitor glare and acoustic "
+                    "isolation from shared spaces must be checked."
+                ),
+            }
+        return {
+            "reason": (
+                f"'{zone}' may be flagged due to awkward proportions, excessive circulation space, or low "
+                "usable-to-total area ratio for its intended function."
+            ),
+            "solution": (
+                "Clarify the room's primary function, reduce dead corridor space, and group storage and "
+                "activity zones cleanly."
+            ),
+            "limits": (
+                "Load-bearing walls, plumbing/ventilation shafts, and applicable building code requirements "
+                "for daylighting, clearances, and safety limit structural changes."
+            ),
+        }
+
+    if is_door:
+        return {
+            "reason": (
+                f"В зоне «{zone}» текущее направление открывания двери может перекрывать проход или пересекаться "
+                "с мебелью, выключателями и путями движения."
+            ),
+            "solution": (
+                "Изменить направление открывания двери к свободной стене или с учётом логики движения, "
+                "чтобы освободить полезную площадь у проёма."
+            ),
+            "limits": (
+                "Нельзя нарушать требования безопасности и эвакуации, заужать проход ниже нормативного "
+                "и затрагивать несущие конструкции или инженерные коммуникации."
+            ),
+        }
+    if is_entry:
+        return {
+            "reason": (
+                f"В зоне «{zone}» пересечение транзитного потока с хранением верхней одежды и обуви создаёт "
+                "узкие места и перенос грязи/влаги вглубь помещения."
+            ),
+            "solution": (
+                "Разделить грязную и чистую зоны покрытием, предусмотреть место для приседания, обувницу "
+                "и компактное хранение без захламления прохода."
+            ),
+            "limits": (
+                "Глубокие шкафы (600 мм) в узкой прихожей мешают проходу — лучше использовать неглубокие "
+                "системы (350–400 мм) или ниши с сохранением ширины прохода."
+            ),
+        }
+    if is_work:
+        return {
+            "reason": (
+                f"В зоне «{zone}» транзит людей, шум или неудобный свет мешают сосредоточиться, если рабочее "
+                "место стоит на пути движения."
+            ),
+            "solution": (
+                "Вынести рабочий стол в более спокойный угол с боковым дневным светом (желательно слева) "
+                "и добавить локальный свет и розетки."
+            ),
+            "limits": (
+                "Стол у окна может перекрывать радиатор или створку, а яркое солнце — давать блики на экран; "
+                "важно учесть акустику и минимальные проходы."
+            ),
+        }
+    return {
+        "reason": (
+            f"Помещение/зона «{zone}» может считаться неэффективной из-за непропорциональной геометрии, "
+            "избытка транзитных метров или низкой полезной площади под заявленную функцию."
+        ),
+        "solution": (
+            "Уточнить сценарий использования зоны, сократить лишние проходы и сгруппировать хранение "
+            "и функциональные зоны компактнее."
+        ),
+        "limits": (
+            "Любые перепланировки ограничены несущими стенами, стояками, вентканалами и нормами РК "
+            "по инсоляции, габаритам и безопасности."
+        ),
+    }
+
+
 if "lang" not in st.session_state:
-    st.session_state.lang = "ru"
+    st.session_state.lang = "kk"
+
+if "page" not in st.session_state:
+    st.session_state.page = "home"
 
 if "prices" not in st.session_state:
     st.session_state.prices = dict(DEFAULT_PRICES)
@@ -410,31 +739,67 @@ if "included" not in st.session_state:
     st.session_state.included = {k: True for k in DEFAULT_PRICES}
     st.session_state.included["ceiling_paint"] = False
 
-# Верхняя панель с названием и языком
-col_brand, col_lang = st.columns([3, 1])
-with col_brand:
-    st.title("Planwise.ai")
-    st.caption(TEXTS[st.session_state.lang]["brand_sub"])
+if "assistant_question" not in st.session_state:
+    st.session_state.assistant_question = TEXTS[st.session_state.lang]["preset_questions"][0]
 
-with col_lang:
+with st.sidebar:
+    st.markdown("### Planwise.ai")
     lang_choice = st.selectbox(
         TEXTS[st.session_state.lang]["lang_label"],
-        options=["ru", "kk", "en"],
-        index=["ru", "kk", "en"].index(st.session_state.lang),
-        format_func=lambda x: {"ru": "РУС", "kk": "ҚАЗ", "en": "ENG"}[x],
+        options=LANG_ORDER,
+        index=LANG_ORDER.index(st.session_state.lang),
+        format_func=lambda x: LANG_LABELS[x],
     )
     if lang_choice != st.session_state.lang:
         st.session_state.lang = lang_choice
+        st.session_state.assistant_question = TEXTS[lang_choice]["preset_questions"][0]
+        st.rerun()
+
+    st.divider()
+    st.caption(TEXTS[st.session_state.lang]["menu_title"])
+
+    nav_keys = ["home", "checker", "scale", "materials", "assistant"]
+    nav_choice = st.radio(
+        label="",
+        options=nav_keys,
+        index=nav_keys.index(st.session_state.page),
+        format_func=lambda k: TEXTS[st.session_state.lang]["nav"][k],
+        label_visibility="collapsed",
+    )
+    if nav_choice != st.session_state.page:
+        st.session_state.page = nav_choice
         st.rerun()
 
 tr = TEXTS[st.session_state.lang]
+page = st.session_state.page
 
-tab_home, tab_checker, tab_scale, tab_materials = st.tabs(tr["tabs"])
+# 1. БАСТЫ БЕТ ЖӘНЕ ЖАҢАЛЫҚТАР
+if page == "home":
+    st.markdown(
+        f"""
+        <div class="hero-box">
+            <div class="hero-title">Planwise.ai</div>
+            <div style="color:#94a3b8; font-size:13px; margin-bottom:10px;">{tr["brand_sub"]}</div>
+            <p class="hero-sub">{tr["hero_desc"]}</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-# 1. ГЛАВНАЯ И НОВОСТИ
-with tab_home:
-    st.markdown(f"### Planwise.ai")
-    st.write(tr["hero_desc"])
+    c1, c2, c3, c4 = st.columns(4)
+    if c1.button(tr["nav"]["checker"], use_container_width=True, type="primary"):
+        st.session_state.page = "checker"
+        st.rerun()
+    if c2.button(tr["nav"]["scale"], use_container_width=True):
+        st.session_state.page = "scale"
+        st.rerun()
+    if c3.button(tr["nav"]["materials"], use_container_width=True):
+        st.session_state.page = "materials"
+        st.rerun()
+    if c4.button(tr["nav"]["assistant"], use_container_width=True):
+        st.session_state.page = "assistant"
+        st.rerun()
+
     st.divider()
     st.subheader(tr["news_title"])
 
@@ -446,8 +811,9 @@ with tab_home:
                 st.markdown(f"**{title}**")
                 st.write(body)
 
-# 2. ПРОВЕРКА ЧЕРТЕЖА ПО НОРМАМ РК
-with tab_checker:
+# 2. ҚР НОРМАЛАРЫН ТЕКСЕРУ
+elif page == "checker":
+    st.header("Planwise.ai")
     st.subheader(tr["checker_title"])
     st.caption(tr["checker_desc"])
 
@@ -509,8 +875,9 @@ with tab_checker:
                 else:
                     st.code(str(data))
 
-# 3. МАСШТАБЫ
-with tab_scale:
+# 3. МАСШТАБТАР
+elif page == "scale":
+    st.header("Planwise.ai")
     st.subheader(tr["scale_title"])
     st.caption(tr["scale_desc"])
 
@@ -551,8 +918,9 @@ with tab_scale:
     k3.metric(tr["m_target_mm"].format(n=n_to), f"{target_mm:.1f} мм")
     k4.metric(tr["m_target_cm"].format(n=n_to), f"{target_mm / 10:.2f} см")
 
-# 4. МАТЕРИАЛЫ И СМЕТА
-with tab_materials:
+# 4. МАТЕРИАЛДАР ЖӘНЕ СМЕТА
+elif page == "materials":
+    st.header("Planwise.ai")
     st.subheader(tr["mat_title"])
     st.caption(tr["mat_desc"])
 
@@ -583,37 +951,21 @@ with tab_materials:
     rm3.metric(tr["m_walls"], f"{wall_net:.2f} м²")
     rm4.metric(tr["m_factor"], f"+{waste:.0f}% (×{factor:.2f})")
 
-    rows = []
-    for mat_id, (basis, unit_str) in MATERIAL_BASIS.items():
-        base_qty = {
-            "floor": floor_area,
-            "perimeter": perimeter,
-            "wall_net": wall_net,
-        }[basis]
-        qty_with_waste = base_qty * factor
-        rows.append({
-            tr["col_take"]: st.session_state.included[mat_id],
-            tr["col_name"]: tr["mat_names"][mat_id],
-            "_id": mat_id,
-            tr["col_basis"]: tr["basis_labels"][basis],
-            tr["col_qty"]: round(qty_with_waste, 2),
-            tr["col_price"]: float(st.session_state.prices[mat_id]),
-            "_unit": unit_str,
-        })
-
-    # Собираем таблицу для редактирования в Streamlit
-    import pandas as pd
-
-    df = pd.DataFrame([
-        {
-            tr["col_take"]: r[tr["col_take"]],
-            tr["col_name"]: r[tr["col_name"]],
-            tr["col_basis"]: f"{r[tr['col_basis']]} ({r['_unit']})",
-            tr["col_qty"]: r[tr["col_qty"]],
-            tr["col_price"]: r[tr["col_price"]],
-        }
-        for r in rows
-    ])
+    df = pd.DataFrame(
+        [
+            {
+                tr["col_take"]: st.session_state.included[mat_id],
+                tr["col_name"]: tr["mat_names"][mat_id],
+                tr["col_basis"]: f"{tr['basis_labels'][basis]} ({unit_str})",
+                tr["col_qty"]: round(
+                    {"floor": floor_area, "perimeter": perimeter, "wall_net": wall_net}[basis] * factor,
+                    2,
+                ),
+                tr["col_price"]: float(st.session_state.prices[mat_id]),
+            }
+            for mat_id, (basis, unit_str) in MATERIAL_BASIS.items()
+        ]
+    )
 
     edited_df = st.data_editor(
         df,
@@ -623,16 +975,13 @@ with tab_materials:
     )
 
     total_sum = 0.0
-    mat_ids = list(MATERIAL_BASIS.keys())
-    for i, mat_id in enumerate(mat_ids):
+    for i, mat_id in enumerate(MATERIAL_BASIS.keys()):
         is_inc = bool(edited_df.loc[i, tr["col_take"]])
         new_price = max(0.0, float(edited_df.loc[i, tr["col_price"]] or 0.0))
         st.session_state.included[mat_id] = is_inc
         st.session_state.prices[mat_id] = new_price
-
-        qty_val = float(edited_df.loc[i, tr["col_qty"]])
         if is_inc:
-            total_sum += qty_val * new_price
+            total_sum += float(edited_df.loc[i, tr["col_qty"]]) * new_price
 
     tot_col, reset_col = st.columns([3, 1])
     with tot_col:
@@ -641,3 +990,60 @@ with tab_materials:
         if st.button(tr["btn_reset"]):
             st.session_state.prices = dict(DEFAULT_PRICES)
             st.rerun()
+
+# 5. AI DESIGN ASSISTANT
+elif page == "assistant":
+    st.header("Planwise.ai")
+    st.subheader(tr["assistant_title"])
+    st.caption(tr["assistant_desc"])
+    st.info(tr["assistant_note"])
+
+    selected_zone = st.selectbox(tr["lbl_zone_ctx"], tr["zones"])
+
+    preset_choice = st.selectbox(tr["lbl_preset_q"], tr["preset_questions"])
+    if st.button("↵ " + tr["lbl_preset_q"]):
+        st.session_state.assistant_question = preset_choice
+
+    question_text = st.text_area(
+        tr["lbl_custom_q"],
+        value=st.session_state.assistant_question,
+        height=85,
+    )
+    st.session_state.assistant_question = question_text
+
+    if st.button(tr["btn_ask"], type="primary"):
+        triad = build_design_triad(selected_zone, question_text, st.session_state.lang)
+        col_r, col_s, col_l = st.columns(3)
+
+        with col_r:
+            st.markdown(
+                f"""
+                <div class="triad-card triad-reason">
+                    <div style="font-weight:800; color:#f87171; margin-bottom:8px;">{tr["lbl_reason"]}</div>
+                    <div style="color:#e2e8f0; font-size:14px;">{triad["reason"]}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+        with col_s:
+            st.markdown(
+                f"""
+                <div class="triad-card triad-solution">
+                    <div style="font-weight:800; color:#4ade80; margin-bottom:8px;">{tr["lbl_solution"]}</div>
+                    <div style="color:#e2e8f0; font-size:14px;">{triad["solution"]}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+        with col_l:
+            st.markdown(
+                f"""
+                <div class="triad-card triad-limits">
+                    <div style="font-weight:800; color:#fbbf24; margin-bottom:8px;">{tr["lbl_limits"]}</div>
+                    <div style="color:#e2e8f0; font-size:14px;">{triad["limits"]}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
