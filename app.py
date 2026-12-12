@@ -1,4 +1,3 @@
-import json
 import os
 from pathlib import Path
 
@@ -33,16 +32,6 @@ st.markdown(
         section[data-testid="stSidebar"] small {
             color: #6b7280 !important;
         }
-        section[data-testid="stSidebar"] div[data-baseweb="select"] > div {
-            background: #f5f3ff !important;
-            border: 1px solid #ddd6fe !important;
-            color: #1e1b4b !important;
-        }
-        section[data-testid="stSidebar"] div[data-baseweb="select"] span,
-        section[data-testid="stSidebar"] div[data-baseweb="select"] svg {
-            color: #1e1b4b !important;
-            fill: #1e1b4b !important;
-        }
         section[data-testid="stSidebar"] div[role="radiogroup"] label[data-checked="true"] p {
             color: #7c3aed !important;
             font-weight: 700;
@@ -52,17 +41,7 @@ st.markdown(
             from { opacity: 0; transform: translateY(18px); }
             to   { opacity: 1; transform: translateY(0); }
         }
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to   { opacity: 1; }
-        }
-
         .anim-up { animation: fadeUp 0.7s ease-out both; }
-        .anim-in { animation: fadeIn 0.9s ease-out both; }
-        .anim-delay-1 { animation-delay: 0.1s; }
-        .anim-delay-2 { animation-delay: 0.2s; }
-        .anim-delay-3 { animation-delay: 0.3s; }
-        .anim-delay-4 { animation-delay: 0.4s; }
 
         .hero {
             text-align: center;
@@ -140,59 +119,25 @@ st.markdown(
             margin: 36px 0 14px 0;
         }
 
-        .tag-row {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin: 8px 0 12px;
-        }
-        .tag-pill {
-            padding: 6px 14px;
-            border-radius: 999px;
-            background: #ffffff;
-            border: 1px solid #ddd6fe;
-            color: #5b21b6;
-            font-size: 13px;
-            font-weight: 600;
-            box-shadow: 0 1px 3px rgba(124, 58, 237, 0.08);
-            transition: background 0.2s ease, transform 0.2s ease;
-        }
-        .tag-pill:hover {
-            background: #ede9fe;
-            transform: translateY(-2px);
-        }
-
-        .banner {
-            border-radius: 24px;
-            background: linear-gradient(120deg, #a78bfa 0%, #7c3aed 100%);
-            padding: 30px 36px;
-            color: #ffffff;
-            margin: 8px 0 24px 0;
-            box-shadow: 0 12px 30px rgba(124, 58, 237, 0.25);
-        }
-        .banner-tag {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.22);
-            font-size: 12px;
+        div[data-testid="stButton"] button[kind="secondary"] {
+            background: #ffffff !important;
+            color: #5b21b6 !important;
+            border: 1px solid #ddd6fe !important;
+            border-radius: 12px !important;
             font-weight: 700;
-            margin-bottom: 12px;
         }
-        .banner-title { font-size: 26px; font-weight: 800; line-height: 1.25; margin: 0 0 10px 0; }
-        .banner-text { font-size: 15px; line-height: 1.5; opacity: 0.95; margin: 0; }
-
-        div[data-testid="stVerticalBlockBorderWrapper"] {
-            border-radius: 18px !important;
-            background: #ffffff;
-            border: 1px solid #ede9fe !important;
-            box-shadow: 0 4px 14px rgba(30, 27, 75, 0.06);
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        div[data-testid="stButton"] button[kind="secondary"] p {
+            color: #5b21b6 !important;
         }
-        div[data-testid="stVerticalBlockBorderWrapper"]:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 14px 30px rgba(124, 58, 237, 0.15);
+        div[data-testid="stButton"] button[kind="secondary"]:hover {
+            background: #ede9fe !important;
+            border-color: #a78bfa !important;
+        }
+        div[data-testid="stTextInput"] input,
+        div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
+            background: #ffffff !important;
+            color: #1e1b4b !important;
+            border: 1px solid #ddd6fe !important;
         }
 
         .triad-card {
@@ -216,20 +161,20 @@ LANG_LABELS = {"kk": "ҚАЗ", "ru": "РУС", "en": "ENG"}
 
 TEXTS = {
     "kk": {
-        "brand_sub": "Сәулет интеллекті • ҚР нормалары • Масштабтар • Смета • AI Design Assistant",
         "menu_title": "Мәзір",
         "lang_label": "Тіл / Язык / Language",
         "nav": {
-            "home": "Басты бет және жаңалықтар",
+            "home": "Басты бет",
             "checker": "ҚР нормаларын тексеру",
             "scale": "Масштабтар",
             "materials": "Материалдар және смета",
             "assistant": "AI Design Assistant",
+            "chat": "AI чат",
         },
         "hero_pill": "Planwise.ai • Сәулеттік құралдар",
         "hero_title_before": "Сәулеттік құралдар мен ",
         "hero_title_accent": "жобалау көмекшісі",
-        "hero_desc": "Нормаларды тексеріңіз, масштабты аударыңыз, материалдарды есептеңіз. Төменде соңғы жаңалықтар.",
+        "hero_desc": "Нормаларды тексеріңіз, масштабты аударыңыз, материалдарды есептеңіз.",
         "tools_title": "Құралдар",
         "tool_checker_title": "ҚР нормаларын тексеру",
         "tool_checker_desc": "Сызбаны ҚР нормалары бойынша AI арқылы тексеру.",
@@ -240,12 +185,6 @@ TEXTS = {
         "tool_assistant_title": "AI Design Assistant",
         "tool_assistant_desc": "Аймақ бойынша себеп, шешім және шектеулерді талдау.",
         "open_btn": "Ашу",
-        "search_label": "Тақырып немесе жаңалық бойынша іздеу",
-        "search_ph": "Мысалы: пергола, BIM, модуль, Алматы, инсоляция...",
-        "popular_tags": ["Урбанистика", "BIM & ЖИ", "Модульдер", "ҚР нормалары", "Масштаб"],
-        "news_title": "Соңғы жаңалықтар",
-        "no_search_match": "Іздеу сұранысы бойынша жаңалық табылмады — басқа сөз жазып көріңіз.",
-        "read_more": "Толығырақ оқу",
         "checker_title": "Сызбаны ҚР нормалары бойынша тексеру",
         "checker_desc": "Жоспар немесе сызба суретін жүктеңіз, ҚР қаласын таңдаңыз және нысанды сипаттаңыз.",
         "lbl_file": "1. Сызба суреті",
@@ -360,20 +299,20 @@ TEXTS = {
         ],
     },
     "ru": {
-        "brand_sub": "Архитектурный интеллект • Нормы РК • Масштабы • Смета • AI Design Assistant",
         "menu_title": "Навигация",
         "lang_label": "Язык / Тіл / Language",
         "nav": {
-            "home": "Главная и новости",
+            "home": "Главная",
             "checker": "Проверка норм РК",
             "scale": "Масштабы",
             "materials": "Материалы и смета",
             "assistant": "AI Design Assistant",
+            "chat": "AI чат",
         },
         "hero_pill": "Planwise.ai • Архитектурные инструменты",
         "hero_title_before": "Архитектурные инструменты и ",
         "hero_title_accent": "помощник проектировщика",
-        "hero_desc": "Проверяйте нормы, переводите масштабы, считайте материалы. Свежие новости — внизу страницы.",
+        "hero_desc": "Проверяйте нормы, переводите масштабы, считайте материалы.",
         "tools_title": "Инструменты",
         "tool_checker_title": "Проверка норм РК",
         "tool_checker_desc": "Проверка чертежа по нормам Казахстана с помощью ИИ.",
@@ -384,12 +323,6 @@ TEXTS = {
         "tool_assistant_title": "AI Design Assistant",
         "tool_assistant_desc": "Разбор зоны: причина, решение и ограничения.",
         "open_btn": "Открыть",
-        "search_label": "Поиск по новостям и темам",
-        "search_ph": "Например: пергола, BIM, модуль, инсоляция...",
-        "popular_tags": ["Урбанистика", "BIM & ИИ", "Модули", "Нормы РК", "Масштабы"],
-        "news_title": "Свежие новости",
-        "no_search_match": "По этому запросу ничего не найдено — попробуй другое слово.",
-        "read_more": "Читать полностью",
         "checker_title": "Проверка чертежа по нормам РК",
         "checker_desc": "Загрузи картинку плана или чертежа, выбери город РК и опиши объект.",
         "lbl_file": "1. Картинка чертежа",
@@ -504,20 +437,20 @@ TEXTS = {
         ],
     },
     "en": {
-        "brand_sub": "Architectural AI • KZ Codes • Scales • Cost Estimator • AI Design Assistant",
         "menu_title": "Navigation",
         "lang_label": "Language / Язык / Тіл",
         "nav": {
-            "home": "Home & News",
+            "home": "Home",
             "checker": "KZ Code Check",
             "scale": "Scale Converter",
             "materials": "Materials & Cost",
             "assistant": "AI Design Assistant",
+            "chat": "AI Chat",
         },
         "hero_pill": "Planwise.ai • Architecture Tools",
         "hero_title_before": "Architecture tools & ",
         "hero_title_accent": "design assistant",
-        "hero_desc": "Check codes, convert scales, estimate materials. Latest news is at the bottom of the page.",
+        "hero_desc": "Check codes, convert scales, estimate materials.",
         "tools_title": "Tools",
         "tool_checker_title": "KZ Code Check",
         "tool_checker_desc": "AI-assisted drawing check against Kazakhstan building codes.",
@@ -528,12 +461,6 @@ TEXTS = {
         "tool_assistant_title": "AI Design Assistant",
         "tool_assistant_desc": "Zone analysis: root cause, solution and constraints.",
         "open_btn": "Open",
-        "search_label": "Search news and topics",
-        "search_ph": "Try: pergola, BIM, modular, daylighting...",
-        "popular_tags": ["Urbanism", "BIM & AI", "Modular", "KZ Codes", "Scale"],
-        "news_title": "Latest News",
-        "no_search_match": "No news items match your query — try another keyword.",
-        "read_more": "Read more",
         "checker_title": "Drawing Check by Kazakhstan Codes",
         "checker_desc": "Upload a plan or drawing image, pick a city in Kazakhstan, and describe the project.",
         "lbl_file": "1. Drawing Image",
@@ -666,27 +593,6 @@ MATERIAL_BASIS = {
     "wall_paint": ("wall_net", "м²"),
     "ceiling_paint": ("floor", "м²"),
 }
-
-
-@st.cache_data
-def load_news():
-    with open(BASE_DIR / "news.json", encoding="utf-8") as f:
-        return json.load(f)
-
-
-def resolve_image(src: str | None) -> str | None:
-    """Внешние ссылки оставляем как есть, локальные пути ищем рядом с app.py."""
-    if not src:
-        return None
-    if src.startswith("http://") or src.startswith("https://"):
-        return src
-    local = BASE_DIR / src
-    return str(local) if local.exists() else None
-
-
-def pick(field: dict) -> str:
-    """Берём текст на выбранном языке, а если его нет, то на русском или английском."""
-    return field.get(st.session_state.lang) or field.get("ru") or field.get("en") or ""
 
 
 def get_api_key() -> str | None:
@@ -907,6 +813,24 @@ if "assistant_question" not in st.session_state:
 
 with st.sidebar:
     st.markdown("### Planwise.ai")
+    st.divider()
+    st.caption(TEXTS[st.session_state.lang]["menu_title"])
+
+    nav_keys = ["home", "checker", "scale", "materials", "assistant"]
+    if (BASE_DIR / "chat_bot.py").exists():
+        nav_keys.append("chat")
+    nav_choice = st.radio(
+        label="навигация",
+        options=nav_keys,
+        index=nav_keys.index(st.session_state.page) if st.session_state.page in nav_keys else 0,
+        format_func=lambda k: TEXTS[st.session_state.lang]["nav"][k],
+        label_visibility="collapsed",
+    )
+    if nav_choice != st.session_state.page:
+        st.session_state.page = nav_choice
+        st.rerun()
+
+    st.divider()
     lang_choice = st.selectbox(
         TEXTS[st.session_state.lang]["lang_label"],
         options=LANG_ORDER,
@@ -918,21 +842,6 @@ with st.sidebar:
         st.session_state.assistant_question = TEXTS[lang_choice]["preset_questions"][0]
         st.rerun()
 
-    st.divider()
-    st.caption(TEXTS[st.session_state.lang]["menu_title"])
-
-    nav_keys = ["home", "checker", "scale", "materials", "assistant"]
-    nav_choice = st.radio(
-        label="навигация",
-        options=nav_keys,
-        index=nav_keys.index(st.session_state.page),
-        format_func=lambda k: TEXTS[st.session_state.lang]["nav"][k],
-        label_visibility="collapsed",
-    )
-    if nav_choice != st.session_state.page:
-        st.session_state.page = nav_choice
-        st.rerun()
-
 tr = TEXTS[st.session_state.lang]
 page = st.session_state.page
 lang = st.session_state.lang
@@ -942,7 +851,7 @@ def go_to(target: str):
     st.session_state.page = target
 
 
-# 1. БАСТЫ БЕТ — инструменты сверху, новости снизу
+# 1. БАСТЫ БЕТ — четыре инструмента
 if page == "home":
     st.markdown(
         f"""
@@ -955,7 +864,7 @@ if page == "home":
         unsafe_allow_html=True,
     )
 
-    st.markdown(f'<div class="section-title anim-up anim-delay-1">{tr["tools_title"]}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="section-title anim-up">{tr["tools_title"]}</div>', unsafe_allow_html=True)
 
     tools = [
         ("📏", tr["tool_checker_title"], tr["tool_checker_desc"], "checker"),
@@ -983,71 +892,6 @@ if page == "home":
                 args=(target,),
                 use_container_width=True,
             )
-
-    st.divider()
-    st.markdown(f'<div class="section-title anim-up anim-delay-2">{tr["news_title"]}</div>', unsafe_allow_html=True)
-
-    query = st.text_input(
-        tr["search_label"],
-        placeholder=tr["search_ph"],
-        label_visibility="collapsed",
-    ).strip().lower()
-
-    pills_html = "".join(f'<span class="tag-pill">{tag}</span>' for tag in tr["popular_tags"])
-    st.markdown(f'<div class="tag-row">{pills_html}</div>', unsafe_allow_html=True)
-
-    def matches(item: dict) -> bool:
-        if not query:
-            return True
-        haystack = " ".join([
-            pick(item.get("tags", {})),
-            pick(item.get("title", {})),
-            pick(item.get("summary", {})),
-        ]).lower()
-        return query in haystack
-
-    all_news = load_news()
-    filtered_news = [item for item in all_news if matches(item)]
-
-    if not filtered_news:
-        st.info(tr["no_search_match"])
-    else:
-        featured = filtered_news[0]
-        st.markdown(
-            f"""
-            <div class="banner anim-up">
-                <div class="banner-tag">{pick(featured.get("tags", {}))} • {featured.get("date", "")}</div>
-                <div class="banner-title">{pick(featured.get("title", {}))}</div>
-                <p class="banner-text">{pick(featured.get("summary", {}))}</p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        with st.expander(tr["read_more"]):
-            st.write(pick(featured.get("full_text", {})))
-            if featured.get("source_url"):
-                st.markdown(
-                    f'[{featured.get("source_name", "Источник")}]({featured["source_url"]})'
-                )
-
-        rest = filtered_news[1:]
-        cols = st.columns(3)
-        for idx, item in enumerate(rest):
-            with cols[idx % 3]:
-                with st.container(border=True):
-                    image_path = resolve_image(item.get("image_url"))
-                    if image_path:
-                        st.image(image_path, use_container_width=True)
-                    st.caption(f'{pick(item.get("tags", {}))} • {item.get("date", "")}')
-                    st.markdown(f'**{pick(item.get("title", {}))}**')
-                    st.write(pick(item.get("summary", {})))
-
-                    with st.expander(tr["read_more"]):
-                        st.write(pick(item.get("full_text", {})))
-                        if item.get("source_url"):
-                            st.markdown(
-                                f'[{item.get("source_name", "Источник")}]({item["source_url"]})'
-                            )
 
 # 2. ҚР НОРМАЛАРЫН ТЕКСЕРУ
 elif page == "checker":
@@ -1285,3 +1129,8 @@ elif page == "assistant":
                 """,
                 unsafe_allow_html=True,
             )
+
+# 6. AI ЧАТ (chat_bot.py)
+elif page == "chat":
+    from chat_bot import render_chat
+    render_chat()
