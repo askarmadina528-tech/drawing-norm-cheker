@@ -26,10 +26,48 @@ st.markdown(
             background: #ffffff;
             border-right: 1px solid #e9e5ff;
         }
-        .hero-search {
+        section[data-testid="stSidebar"] * {
+            color: #1e1b4b;
+        }
+        section[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+        section[data-testid="stSidebar"] small {
+            color: #6b7280 !important;
+        }
+        section[data-testid="stSidebar"] div[data-baseweb="select"] > div {
+            background: #f5f3ff !important;
+            border: 1px solid #ddd6fe !important;
+            color: #1e1b4b !important;
+        }
+        section[data-testid="stSidebar"] div[data-baseweb="select"] span,
+        section[data-testid="stSidebar"] div[data-baseweb="select"] svg {
+            color: #1e1b4b !important;
+            fill: #1e1b4b !important;
+        }
+        section[data-testid="stSidebar"] div[role="radiogroup"] label[data-checked="true"] p {
+            color: #7c3aed !important;
+            font-weight: 700;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        .anim-up { animation: fadeUp 0.7s ease-out both; }
+        .anim-in { animation: fadeIn 0.9s ease-out both; }
+        .anim-delay-1 { animation-delay: 0.1s; }
+        .anim-delay-2 { animation-delay: 0.2s; }
+        .anim-delay-3 { animation-delay: 0.3s; }
+        .anim-delay-4 { animation-delay: 0.4s; }
+
+        .hero {
             text-align: center;
-            padding: 32px 20px 12px;
-            max-width: 860px;
+            padding: 36px 20px 12px;
+            max-width: 900px;
             margin: 0 auto;
         }
         .hero-badge {
@@ -49,22 +87,65 @@ st.markdown(
             margin: 0 0 10px 0;
             letter-spacing: -0.5px;
         }
-        .hero-title span {
-            color: #7c3aed;
-        }
+        .hero-title span { color: #7c3aed; }
         .hero-sub {
             color: #64748b;
             font-size: 16px;
-            margin: 0 auto 20px;
+            margin: 0 auto;
             max-width: 680px;
         }
+
+        .tool-card {
+            background: #ffffff;
+            border: 1px solid #ede9fe;
+            border-radius: 20px;
+            padding: 22px 22px 18px;
+            box-shadow: 0 4px 14px rgba(30, 27, 75, 0.06);
+            min-height: 170px;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            margin-bottom: 14px;
+        }
+        .tool-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 34px rgba(124, 58, 237, 0.18);
+        }
+        .tool-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #a78bfa, #7c3aed);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+        .tool-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #1e1b4b;
+            margin-bottom: 6px;
+        }
+        .tool-desc {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1e1b4b;
+            margin: 36px 0 14px 0;
+        }
+
         .tag-row {
             display: flex;
             justify-content: center;
             flex-wrap: wrap;
             gap: 8px;
-            margin-top: 8px;
-            margin-bottom: 12px;
+            margin: 8px 0 12px;
         }
         .tag-pill {
             padding: 6px 14px;
@@ -75,15 +156,19 @@ st.markdown(
             font-size: 13px;
             font-weight: 600;
             box-shadow: 0 1px 3px rgba(124, 58, 237, 0.08);
+            transition: background 0.2s ease, transform 0.2s ease;
         }
+        .tag-pill:hover {
+            background: #ede9fe;
+            transform: translateY(-2px);
+        }
+
         .banner {
-            position: relative;
             border-radius: 24px;
-            overflow: hidden;
             background: linear-gradient(120deg, #a78bfa 0%, #7c3aed 100%);
-            padding: 36px 40px;
+            padding: 30px 36px;
             color: #ffffff;
-            margin: 8px 0 28px 0;
+            margin: 8px 0 24px 0;
             box-shadow: 0 12px 30px rgba(124, 58, 237, 0.25);
         }
         .banner-tag {
@@ -93,37 +178,23 @@ st.markdown(
             background: rgba(255, 255, 255, 0.22);
             font-size: 12px;
             font-weight: 700;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
-        .banner-title {
-            font-size: 28px;
-            font-weight: 800;
-            line-height: 1.25;
-            margin: 0 0 12px 0;
-        }
-        .banner-text {
-            font-size: 15px;
-            line-height: 1.5;
-            opacity: 0.95;
-            max-width: 720px;
-            margin: 0;
-        }
-        .section-title {
-            font-size: 22px;
-            font-weight: 800;
-            color: #1e1b4b;
-            margin: 8px 0 14px 0;
-        }
+        .banner-title { font-size: 26px; font-weight: 800; line-height: 1.25; margin: 0 0 10px 0; }
+        .banner-text { font-size: 15px; line-height: 1.5; opacity: 0.95; margin: 0; }
+
         div[data-testid="stVerticalBlockBorderWrapper"] {
             border-radius: 18px !important;
             background: #ffffff;
             border: 1px solid #ede9fe !important;
             box-shadow: 0 4px 14px rgba(30, 27, 75, 0.06);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
-        .stExpander {
-            border-radius: 12px !important;
-            border: 1px solid #ede9fe !important;
+        div[data-testid="stVerticalBlockBorderWrapper"]:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 30px rgba(124, 58, 237, 0.15);
         }
+
         .triad-card {
             padding: 14px 16px;
             border-radius: 14px;
@@ -155,17 +226,24 @@ TEXTS = {
             "materials": "Материалдар және смета",
             "assistant": "AI Design Assistant",
         },
-        "hero_pill": "Planwise.ai • Сәулеттік каталог және жаңалықтар",
-        "hero_title_before": "Сәулеттік идеялар мен ",
-        "hero_title_accent": "жобалау трендтері",
-        "hero_desc": (
-            "Жаңалықтар мен сәулеттік тақырыптарды іздеп сүзгіден өткізіңіз. "
-            "Жұмыс құралдары сол жақ бүйірлік мәзірде ашылады."
-        ),
+        "hero_pill": "Planwise.ai • Сәулеттік құралдар",
+        "hero_title_before": "Сәулеттік құралдар мен ",
+        "hero_title_accent": "жобалау көмекшісі",
+        "hero_desc": "Нормаларды тексеріңіз, масштабты аударыңыз, материалдарды есептеңіз. Төменде соңғы жаңалықтар.",
+        "tools_title": "Құралдар",
+        "tool_checker_title": "ҚР нормаларын тексеру",
+        "tool_checker_desc": "Сызбаны ҚР нормалары бойынша AI арқылы тексеру.",
+        "tool_scale_title": "Масштабтар",
+        "tool_scale_desc": "Бастапқы өлшемді жаңа масштабқа аудару.",
+        "tool_materials_title": "Материалдар және смета",
+        "tool_materials_desc": "Бөлме өлшемдері бойынша материал мен бағаны есептеу.",
+        "tool_assistant_title": "AI Design Assistant",
+        "tool_assistant_desc": "Аймақ бойынша себеп, шешім және шектеулерді талдау.",
+        "open_btn": "Ашу",
         "search_label": "Тақырып немесе жаңалық бойынша іздеу",
         "search_ph": "Мысалы: пергола, BIM, модуль, Алматы, инсоляция...",
         "popular_tags": ["Урбанистика", "BIM & ЖИ", "Модульдер", "ҚР нормалары", "Масштаб"],
-        "news_title": "Таңдалған сәулет жаңалықтары мен карточкалары",
+        "news_title": "Соңғы жаңалықтар",
         "no_search_match": "Іздеу сұранысы бойынша жаңалық табылмады — басқа сөз жазып көріңіз.",
         "read_more": "Толығырақ оқу",
         "checker_title": "Сызбаны ҚР нормалары бойынша тексеру",
@@ -292,16 +370,24 @@ TEXTS = {
             "materials": "Материалы и смета",
             "assistant": "AI Design Assistant",
         },
-        "hero_pill": "Planwise.ai • Визуальный каталог и новости",
-        "hero_title_before": "Архитектурные решения и ",
-        "hero_title_accent": "тренды пространства",
-        "hero_desc": (
-            "Ищи новости и темы по ключевым словам — рабочие инструменты открываются через меню слева."
-        ),
+        "hero_pill": "Planwise.ai • Архитектурные инструменты",
+        "hero_title_before": "Архитектурные инструменты и ",
+        "hero_title_accent": "помощник проектировщика",
+        "hero_desc": "Проверяйте нормы, переводите масштабы, считайте материалы. Свежие новости — внизу страницы.",
+        "tools_title": "Инструменты",
+        "tool_checker_title": "Проверка норм РК",
+        "tool_checker_desc": "Проверка чертежа по нормам Казахстана с помощью ИИ.",
+        "tool_scale_title": "Масштабы",
+        "tool_scale_desc": "Перевод размера с одного масштаба на другой.",
+        "tool_materials_title": "Материалы и смета",
+        "tool_materials_desc": "Расчёт материалов и стоимости по размерам комнаты.",
+        "tool_assistant_title": "AI Design Assistant",
+        "tool_assistant_desc": "Разбор зоны: причина, решение и ограничения.",
+        "open_btn": "Открыть",
         "search_label": "Поиск по новостям и темам",
         "search_ph": "Например: пергола, BIM, модуль, инсоляция...",
         "popular_tags": ["Урбанистика", "BIM & ИИ", "Модули", "Нормы РК", "Масштабы"],
-        "news_title": "Актуальные новости и карточки",
+        "news_title": "Свежие новости",
         "no_search_match": "По этому запросу ничего не найдено — попробуй другое слово.",
         "read_more": "Читать полностью",
         "checker_title": "Проверка чертежа по нормам РК",
@@ -428,16 +514,24 @@ TEXTS = {
             "materials": "Materials & Cost",
             "assistant": "AI Design Assistant",
         },
-        "hero_pill": "Planwise.ai • Visual Feed & News",
-        "hero_title_before": "Architecture stories & ",
-        "hero_title_accent": "spatial trends",
-        "hero_desc": (
-            "Search news and topics by keyword — open tools anytime from the sidebar menu on the left."
-        ),
+        "hero_pill": "Planwise.ai • Architecture Tools",
+        "hero_title_before": "Architecture tools & ",
+        "hero_title_accent": "design assistant",
+        "hero_desc": "Check codes, convert scales, estimate materials. Latest news is at the bottom of the page.",
+        "tools_title": "Tools",
+        "tool_checker_title": "KZ Code Check",
+        "tool_checker_desc": "AI-assisted drawing check against Kazakhstan building codes.",
+        "tool_scale_title": "Scale Converter",
+        "tool_scale_desc": "Convert a measured size between drawing scales.",
+        "tool_materials_title": "Materials & Cost",
+        "tool_materials_desc": "Material quantities and cost from room dimensions.",
+        "tool_assistant_title": "AI Design Assistant",
+        "tool_assistant_desc": "Zone analysis: root cause, solution and constraints.",
+        "open_btn": "Open",
         "search_label": "Search news and topics",
         "search_ph": "Try: pergola, BIM, modular, daylighting...",
         "popular_tags": ["Urbanism", "BIM & AI", "Modular", "KZ Codes", "Scale"],
-        "news_title": "Featured Architecture News & Cards",
+        "news_title": "Latest News",
         "no_search_match": "No news items match your query — try another keyword.",
         "read_more": "Read more",
         "checker_title": "Drawing Check by Kazakhstan Codes",
@@ -544,7 +638,7 @@ TEXTS = {
         ],
         "cities": [
             ("Almaty", "Алматы (сейсмичность 9-10 баллов)"),
-            ("Astana", "Астана (холодный климат, ветровой район)"),
+            ("Astana", "Astana (холодный климат, ветровой район)"),
             ("Shymkent", "Шымкент (южная зона инсоляции, сейсмичность 7-8 баллов)"),
             ("Karaganda", "Караганда (центральный регион, холодный климат)"),
             ("Aktobe", "Актобе (западный/северо-западный климат)"),
@@ -843,11 +937,16 @@ tr = TEXTS[st.session_state.lang]
 page = st.session_state.page
 lang = st.session_state.lang
 
-# 1. БАСТЫ БЕТ — баннер с первой новостью, поиск и сетка карточек
+
+def go_to(target: str):
+    st.session_state.page = target
+
+
+# 1. БАСТЫ БЕТ — инструменты сверху, новости снизу
 if page == "home":
     st.markdown(
         f"""
-        <div class="hero-search">
+        <div class="hero anim-up">
             <div class="hero-badge">{tr["hero_pill"]}</div>
             <div class="hero-title">{tr["hero_title_before"]}<span>{tr["hero_title_accent"]}</span></div>
             <p class="hero-sub">{tr["hero_desc"]}</p>
@@ -856,18 +955,46 @@ if page == "home":
         unsafe_allow_html=True,
     )
 
-    _, search_col, _ = st.columns([1, 2.4, 1])
-    with search_col:
-        query = st.text_input(
-            tr["search_label"],
-            placeholder=tr["search_ph"],
-            label_visibility="collapsed",
-        ).strip().lower()
+    st.markdown(f'<div class="section-title anim-up anim-delay-1">{tr["tools_title"]}</div>', unsafe_allow_html=True)
 
-        pills_html = "".join(
-            f'<span class="tag-pill">{tag}</span>' for tag in tr["popular_tags"]
-        )
-        st.markdown(f'<div class="tag-row">{pills_html}</div>', unsafe_allow_html=True)
+    tools = [
+        ("📏", tr["tool_checker_title"], tr["tool_checker_desc"], "checker"),
+        ("📐", tr["tool_scale_title"], tr["tool_scale_desc"], "scale"),
+        ("🧱", tr["tool_materials_title"], tr["tool_materials_desc"], "materials"),
+        ("🤖", tr["tool_assistant_title"], tr["tool_assistant_desc"], "assistant"),
+    ]
+    tool_cols = st.columns(4)
+    for col, (icon, title, desc, target) in zip(tool_cols, tools):
+        with col:
+            st.markdown(
+                f"""
+                <div class="tool-card anim-up">
+                    <div class="tool-icon">{icon}</div>
+                    <div class="tool-title">{title}</div>
+                    <div class="tool-desc">{desc}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            st.button(
+                tr["open_btn"],
+                key=f"open_{target}",
+                on_click=go_to,
+                args=(target,),
+                use_container_width=True,
+            )
+
+    st.divider()
+    st.markdown(f'<div class="section-title anim-up anim-delay-2">{tr["news_title"]}</div>', unsafe_allow_html=True)
+
+    query = st.text_input(
+        tr["search_label"],
+        placeholder=tr["search_ph"],
+        label_visibility="collapsed",
+    ).strip().lower()
+
+    pills_html = "".join(f'<span class="tag-pill">{tag}</span>' for tag in tr["popular_tags"])
+    st.markdown(f'<div class="tag-row">{pills_html}</div>', unsafe_allow_html=True)
 
     def matches(item: dict) -> bool:
         if not query:
@@ -888,7 +1015,7 @@ if page == "home":
         featured = filtered_news[0]
         st.markdown(
             f"""
-            <div class="banner">
+            <div class="banner anim-up">
                 <div class="banner-tag">{pick(featured.get("tags", {}))} • {featured.get("date", "")}</div>
                 <div class="banner-title">{pick(featured.get("title", {}))}</div>
                 <p class="banner-text">{pick(featured.get("summary", {}))}</p>
@@ -902,8 +1029,6 @@ if page == "home":
                 st.markdown(
                     f'[{featured.get("source_name", "Источник")}]({featured["source_url"]})'
                 )
-
-        st.markdown(f'<div class="section-title">{tr["news_title"]}</div>', unsafe_allow_html=True)
 
         rest = filtered_news[1:]
         cols = st.columns(3)
