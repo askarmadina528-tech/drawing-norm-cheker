@@ -1,10 +1,26 @@
 
 import os
+import re
+import html
+import urllib.request
+import urllib.error
+import xml.etree.ElementTree as ET
+
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+from html.parser import HTMLParser
+from urllib.parse import urljoin, urlparse
+
 import streamlit as st
 import pandas as pd
 
 from analyzer import analyze_drawing_bytes
 from chat_bot import ask_model, get_api_key as get_groq_key
+
+
+# ============================================================
+# 1. CONFIG
+# ============================================================
 
 st.set_page_config(
     page_title="PLANWISE AI",
@@ -12,8 +28,6 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
-
-# ---------------- CONFIG ----------------
 
 LANGS = {
     "Русский": "ru",
@@ -79,7 +93,7 @@ T = {
         "building": "Ғимарат түрі",
         "notes": "Қосымша ақпарат",
         "analyze": "Талдауды бастау",
-        "result": "Талдау нәтижесі",
+        "result": "Талдау нәтижелері",
         "length": "Бөлме ұзындығы (м)",
         "width": "Бөлме ені (м)",
         "height": "Төбе биіктігі (м)",
@@ -135,134 +149,1351 @@ T = {
     },
 }
 
-if "language" not in st.session_state:
-    st.session_state.language = "ru"
 
-if "page" not in st.session_state:
-    st.session_state.page = "dashboard"
+DASH_TEXT = {
+    "ru": {
+        "latest": "Последние новости архитектуры",
+        "latest_desc": "Новые проекты, здания, технологии и события из архитектурного мира.",
+        "building_week": "Здание недели",
+        "idea_day": "Архитектурная идея дня",
+        "explore": "Здания, которые стоит изучить",
+        "news_category": "Тема",
+        "news_region": "Регион",
+        "all_categories": "Все темы",
+        "all_regions": "Все регионы",
+        "refresh": "Обновить новости",
+        "open_article": "Читать статью",
+        "discuss": "Разобрать с AI Architect",
+        "source": "Источник",
+        "updated": "Лента обновляется автоматически раз в 30 минут.",
+        "original_language": "Публикации отображаются на языке оригинала.",
+        "no_news": "Сейчас не удалось загрузить новости. Попробуй обновить ленту позже.",
+        "source_status": "Доступно источников",
+        "news_count": "Публикаций",
+        "all_news": "Все новости",
+        "tip": "Совет",
+        "about_building": "Архитектурная особенность",
+        "architect": "Архитектор",
+        "year": "Год",
+        "location": "Местоположение",
+        "tools_desc": "Рабочие инструменты для твоих проектов.",
+        "recent_reports": "Последние проверки",
+        "no_reports": "Здесь появятся результаты твоих проверок чертежей.",
+        "no_projects": "Создай первый проект, чтобы вести его бюджет и результаты.",
+        "digest": "АРХИТЕКТУРНЫЙ ДАЙДЖЕСТ",
+        "architecture_world": "МИР АРХИТЕКТУРЫ",
+        "view_project": "Открыть проект",
+        "sources": "Источники новостей",
+        "checklist": "Что стоит подготовить",
+        "news_filter_empty": "По выбранным фильтрам публикаций нет.",
+    },
+    "kk": {
+        "latest": "Сәулет әлеміндегі соңғы жаңалықтар",
+        "latest_desc": "Жаңа жобалар, ғимараттар, технологиялар және сәулет оқиғалары.",
+        "building_week": "Апта ғимараты",
+        "idea_day": "Күннің сәулеттік идеясы",
+        "explore": "Зерттеуге тұрарлық ғимараттар",
+        "news_category": "Тақырып",
+        "news_region": "Аймақ",
+        "all_categories": "Барлық тақырып",
+        "all_regions": "Барлық аймақ",
+        "refresh": "Жаңалықтарды жаңарту",
+        "open_article": "Мақаланы оқу",
+        "discuss": "AI Architect-пен талдау",
+        "source": "Дереккөз",
+        "updated": "Жаңалықтар әр 30 минут сайын жаңартылады.",
+        "original_language": "Жарияланымдар түпнұсқа тілінде көрсетіледі.",
+        "no_news": "Қазір жаңалықтарды жүктеу мүмкін болмады. Кейінірек қайталап көр.",
+        "source_status": "Қолжетімді дереккөздер",
+        "news_count": "Жарияланымдар",
+        "all_news": "Барлық жаңалық",
+        "tip": "Кеңес",
+        "about_building": "Сәулеттік ерекшелігі",
+        "architect": "Сәулетші",
+        "year": "Жылы",
+        "location": "Орналасуы",
+        "tools_desc": "Жобаларыңа арналған жұмыс құралдары.",
+        "recent_reports": "Соңғы тексерулер",
+        "no_reports": "Сызбаларды тексеру нәтижелері осында көрсетіледі.",
+        "no_projects": "Бюджет пен нәтижелерді бақылау үшін алғашқы жобаңа атау бер.",
+        "digest": "СӘУЛЕТ ДАЙДЖЕСТІ",
+        "architecture_world": "СӘУЛЕТ ӘЛЕМІ",
+        "view_project": "Жобаны ашу",
+        "sources": "Жаңалық дереккөздері",
+        "checklist": "Дайындау керек мәліметтер",
+        "news_filter_empty": "Таңдалған сүзгілер бойынша жарияланымдар табылмады.",
+    },
+    "en": {
+        "latest": "Latest architecture news",
+        "latest_desc": "New projects, buildings, technologies and events from the architecture world.",
+        "building_week": "Building of the week",
+        "idea_day": "Architecture idea of the day",
+        "explore": "Buildings worth exploring",
+        "news_category": "Topic",
+        "news_region": "Region",
+        "all_categories": "All topics",
+        "all_regions": "All regions",
+        "refresh": "Refresh news",
+        "open_article": "Read article",
+        "discuss": "Discuss with AI Architect",
+        "source": "Source",
+        "updated": "The feed refreshes automatically every 30 minutes.",
+        "original_language": "Articles are displayed in their original language.",
+        "no_news": "News could not be loaded right now. Please try again later.",
+        "source_status": "Available sources",
+        "news_count": "Articles",
+        "all_news": "All news",
+        "tip": "Tip",
+        "about_building": "Architectural feature",
+        "architect": "Architect",
+        "year": "Year",
+        "location": "Location",
+        "tools_desc": "Workspace tools for your projects.",
+        "recent_reports": "Recent analyses",
+        "no_reports": "Your drawing analysis results will appear here.",
+        "no_projects": "Create your first project to track its budget and results.",
+        "digest": "ARCHITECTURE DIGEST",
+        "architecture_world": "WORLD OF ARCHITECTURE",
+        "view_project": "Open project",
+        "sources": "News sources",
+        "checklist": "What to prepare",
+        "news_filter_empty": "No articles match the selected filters.",
+    },
+}
 
-if "projects" not in st.session_state:
-    st.session_state.projects = []
 
-if "reports" not in st.session_state:
-    st.session_state.reports = []
+NEWS_CATEGORIES = {
+    "ru": [
+        "Все темы",
+        "Здания и проекты",
+        "Устойчивость",
+        "Технологии",
+        "Материалы",
+        "Город",
+        "События",
+        "Интерьеры",
+    ],
+    "kk": [
+        "Барлық тақырып",
+        "Ғимараттар мен жобалар",
+        "Тұрақтылық",
+        "Технологиялар",
+        "Материалдар",
+        "Қала",
+        "Оқиғалар",
+        "Интерьер",
+    ],
+    "en": [
+        "All topics",
+        "Buildings & Projects",
+        "Sustainability",
+        "Technology",
+        "Materials",
+        "Urbanism",
+        "Events",
+        "Interiors",
+    ],
+}
 
-if "chat" not in st.session_state:
-    st.session_state.chat = []
+NEWS_REGIONS = {
+    "ru": [
+        "Все регионы",
+        "Казахстан",
+        "Азия",
+        "Европа",
+        "Северная Америка",
+        "Южная Америка",
+        "Ближний Восток",
+        "Африка",
+        "Океания",
+    ],
+    "kk": [
+        "Барлық аймақ",
+        "Қазақстан",
+        "Азия",
+        "Еуропа",
+        "Солтүстік Америка",
+        "Оңтүстік Америка",
+        "Таяу Шығыс",
+        "Африка",
+        "Океания",
+    ],
+    "en": [
+        "All regions",
+        "Kazakhstan",
+        "Asia",
+        "Europe",
+        "North America",
+        "South America",
+        "Middle East",
+        "Africa",
+        "Oceania",
+    ],
+}
 
-if "total_budget" not in st.session_state:
-    st.session_state.total_budget = 0
+
+# ============================================================
+# 2. SESSION STATE
+# ============================================================
+
+DEFAULT_STATE = {
+    "language": "ru",
+    "page": "dashboard",
+    "projects": [],
+    "reports": [],
+    "chat": [],
+    "total_budget": 0,
+}
+
+for key, value in DEFAULT_STATE.items():
+    if key not in st.session_state:
+        st.session_state[key] = value
+
 
 lang = st.session_state.language
 tr = T[lang]
+dt = DASH_TEXT[lang]
 
-# ---------------- DESIGN ----------------
+
+# ============================================================
+# 3. ARCHITECTURE NEWS SOURCES
+# ============================================================
+
+NEWS_FEEDS = [
+    {
+        "name": "Dezeen",
+        "url": "https://www.dezeen.com/architecture/feed/",
+    },
+    {
+        "name": "ArchDaily",
+        "url": "https://www.archdaily.com/rss.xml",
+    },
+    {
+        "name": "The Architect's Newspaper",
+        "url": "https://www.archpaper.com/feed/",
+    },
+]
+
+
+class TextExtractor(HTMLParser):
+    """Удаляет HTML-теги из описаний RSS."""
+
+    def __init__(self):
+        super().__init__()
+        self.parts = []
+
+    def handle_data(self, data):
+        self.parts.append(data)
+
+    def get_text(self):
+        return " ".join(self.parts)
+
+
+def clean_html(raw_text):
+    if not raw_text:
+        return ""
+
+    parser = TextExtractor()
+
+    try:
+        parser.feed(str(raw_text))
+        result = " ".join(parser.get_text().split())
+    except Exception:
+        result = re.sub(r"<[^>]+>", " ", str(raw_text))
+
+    return html.unescape(result).strip()
+
+
+def get_local_tag(tag):
+    return tag.split("}")[-1].lower()
+
+
+def get_node_value(node, possible_names):
+    for child in list(node):
+        if get_local_tag(child.tag) in possible_names:
+            value = "".join(child.itertext()).strip()
+
+            if value:
+                return value
+
+    return ""
+
+
+def get_node_link(node):
+    for child in list(node):
+        if get_local_tag(child.tag) == "link":
+            href = child.attrib.get("href")
+
+            if href:
+                return href
+
+            if child.text:
+                return child.text.strip()
+
+    return ""
+
+
+def get_node_image(node, description=""):
+    for child in node.iter():
+        tag = get_local_tag(child.tag)
+
+        if tag in ("thumbnail", "content", "enclosure"):
+            image_url = (
+                child.attrib.get("url")
+                or child.attrib.get("href")
+            )
+
+            if image_url and any(
+                ext in image_url.lower()
+                for ext in [".jpg", ".jpeg", ".png", ".webp", "image"]
+            ):
+                return image_url
+
+    match = re.search(
+        r'<img[^>]+src=["\']([^"\']+)["\']',
+        description,
+        flags=re.IGNORECASE,
+    )
+
+    if match:
+        return match.group(1)
+
+    return ""
+
+
+def parse_news_date(raw_date):
+    if not raw_date:
+        return None
+
+    try:
+        parsed = parsedate_to_datetime(raw_date)
+
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+
+        return parsed
+    except Exception:
+        pass
+
+    try:
+        parsed = datetime.fromisoformat(
+            raw_date.replace("Z", "+00:00")
+        )
+
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+
+        return parsed
+    except Exception:
+        return None
+
+
+def parse_rss_feed(feed):
+    request = urllib.request.Request(
+        feed["url"],
+        headers={
+            "User-Agent": "PLANWISE-AI/1.0 architecture-news-reader",
+            "Accept": "application/rss+xml, application/xml, text/xml",
+        },
+    )
+
+    with urllib.request.urlopen(request, timeout=8) as response:
+        xml_data = response.read()
+
+    root = ET.fromstring(xml_data)
+
+    nodes = []
+
+    for node in root.iter():
+        tag = get_local_tag(node.tag)
+
+        if tag in ("item", "entry"):
+            nodes.append(node)
+
+    articles = []
+
+    for node in nodes:
+        title = get_node_value(node, {"title"})
+
+        if not title:
+            continue
+
+        raw_link = get_node_link(node)
+        link = urljoin(feed["url"], raw_link)
+
+        parsed_link = urlparse(link)
+
+        if parsed_link.scheme not in ("http", "https"):
+            continue
+
+        description = get_node_value(
+            node,
+            {
+                "description",
+                "summary",
+                "encoded",
+                "content",
+            },
+        )
+
+        date_text = get_node_value(
+            node,
+            {
+                "pubdate",
+                "published",
+                "updated",
+                "date",
+            },
+        )
+
+        image_url = get_node_image(node, description)
+
+        if image_url:
+            image_url = urljoin(feed["url"], image_url)
+
+        articles.append({
+            "title": clean_html(title),
+            "description": clean_html(description)[:450],
+            "url": link,
+            "image": image_url,
+            "source": feed["name"],
+            "date": parse_news_date(date_text),
+        })
+
+    return articles
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def load_architecture_news():
+    all_articles = []
+    successful_sources = []
+    failed_sources = []
+
+    for feed in NEWS_FEEDS:
+        try:
+            articles = parse_rss_feed(feed)
+
+            if articles:
+                all_articles.extend(articles)
+
+            successful_sources.append(feed["name"])
+
+        except Exception:
+            failed_sources.append(feed["name"])
+
+    unique_articles = []
+    used_links = set()
+
+    for article in all_articles:
+        if article["url"] in used_links:
+            continue
+
+        used_links.add(article["url"])
+        unique_articles.append(article)
+
+    unique_articles.sort(
+        key=lambda item: item["date"] or datetime.min.replace(
+            tzinfo=timezone.utc
+        ),
+        reverse=True,
+    )
+
+    return {
+        "articles": unique_articles,
+        "successful_sources": successful_sources,
+        "failed_sources": failed_sources,
+    }
+
+
+# ============================================================
+# 4. NEWS FILTERS
+# ============================================================
+
+def detect_category(article):
+    text = (
+        article.get("title", "")
+        + " "
+        + article.get("description", "")
+    ).lower()
+
+    keywords = {
+        "Устойчивость": [
+            "sustainable", "sustainability", "green building",
+            "carbon", "energy efficient", "ecological",
+            "climate", "эколог", "устойчив",
+        ],
+        "Технологии": [
+            "artificial intelligence", "ai ", "robot",
+            "digital", "3d printing", "smart building",
+            "technology", "технолог", "искусственный интеллект",
+        ],
+        "Материалы": [
+            "timber", "wood", "concrete", "steel",
+            "material", "brick", "stone", "деревян",
+            "бетон", "материал",
+        ],
+        "События": [
+            "biennale", "festival", "award", "competition",
+            "exhibition", "conference", "prize", "конкурс",
+            "выставка", "фестиваль",
+        ],
+        "Интерьеры": [
+            "interior", "furniture", "lighting", "interior design",
+            "интерьер", "мебель",
+        ],
+        "Город": [
+            "urban", "city", "public space", "masterplan",
+            "urbanism", "landscape", "город", "общественное пространство",
+        ],
+    }
+
+    for category, words in keywords.items():
+        if any(word in text for word in words):
+            return category
+
+    return "Здания и проекты"
+
+
+def detect_region(article):
+    text = (
+        article.get("title", "")
+        + " "
+        + article.get("description", "")
+    ).lower()
+
+    regions = {
+        "Казахстан": [
+            "kazakhstan", "almaty", "astana", "shymkent",
+            "kazakh", "казахстан", "алматы", "астана",
+        ],
+        "Азия": [
+            "china", "japan", "korea", "india", "singapore",
+            "taiwan", "vietnam", "thailand", "asia",
+            "китай", "япония", "индия",
+        ],
+        "Европа": [
+            "uk", "london", "france", "paris", "germany",
+            "berlin", "italy", "spain", "sweden", "norway",
+            "europe", "европа",
+        ],
+        "Северная Америка": [
+            "usa", "united states", "new york", "chicago",
+            "canada", "toronto", "mexico", "north america",
+        ],
+        "Южная Америка": [
+            "brazil", "chile", "argentina", "peru",
+            "colombia", "south america",
+        ],
+        "Ближний Восток": [
+            "uae", "dubai", "abu dhabi", "saudi",
+            "qatar", "israel", "middle east",
+        ],
+        "Африка": [
+            "africa", "nigeria", "kenya", "morocco",
+            "south africa", "egypt",
+        ],
+        "Океания": [
+            "australia", "sydney", "melbourne",
+            "new zealand", "oceania",
+        ],
+    }
+
+    for region, words in regions.items():
+        if any(word in text for word in words):
+            return region
+
+    return "Мир"
+
+
+def filter_news(articles, selected_category, selected_region, language):
+    category_map = {
+        "ru": {
+            "Все темы": "all",
+            "Здания и проекты": "Здания и проекты",
+            "Устойчивость": "Устойчивость",
+            "Технологии": "Технологии",
+            "Материалы": "Материалы",
+            "Город": "Город",
+            "События": "События",
+            "Интерьеры": "Интерьеры",
+        },
+        "kk": {
+            "Барлық тақырып": "all",
+            "Ғимараттар мен жобалар": "Здания и проекты",
+            "Тұрақтылық": "Устойчивость",
+            "Технологиялар": "Технологии",
+            "Материалдар": "Материалы",
+            "Қала": "Город",
+            "Оқиғалар": "События",
+            "Интерьер": "Интерьеры",
+        },
+        "en": {
+            "All topics": "all",
+            "Buildings & Projects": "Здания и проекты",
+            "Sustainability": "Устойчивость",
+            "Technology": "Технологии",
+            "Materials": "Материалы",
+            "Urbanism": "Город",
+            "Events": "События",
+            "Interiors": "Интерьеры",
+        },
+    }
+
+    region_map = {
+        "ru": {
+            "Все регионы": "all",
+            "Казахстан": "Казахстан",
+            "Азия": "Азия",
+            "Европа": "Европа",
+            "Северная Америка": "Северная Америка",
+            "Южная Америка": "Южная Америка",
+            "Ближний Восток": "Ближний Восток",
+            "Африка": "Африка",
+            "Океания": "Океания",
+        },
+        "kk": {
+            "Барлық аймақ": "all",
+            "Қазақстан": "Казахстан",
+            "Азия": "Азия",
+            "Еуропа": "Европа",
+            "Солтүстік Америка": "Северная Америка",
+            "Оңтүстік Америка": "Южная Америка",
+            "Таяу Шығыс": "Ближний Восток",
+            "Африка": "Африка",
+            "Океания": "Океания",
+        },
+        "en": {
+            "All regions": "all",
+            "Kazakhstan": "Казахстан",
+            "Asia": "Азия",
+            "Europe": "Европа",
+            "North America": "Северная Америка",
+            "South America": "Южная Америка",
+            "Middle East": "Ближний Восток",
+            "Africa": "Африка",
+            "Oceania": "Океания",
+        },
+    }
+
+    wanted_category = category_map[language].get(
+        selected_category,
+        "all",
+    )
+
+    wanted_region = region_map[language].get(
+        selected_region,
+        "all",
+    )
+
+    result = []
+
+    for article in articles:
+        category = detect_category(article)
+        region = detect_region(article)
+
+        if wanted_category != "all" and category != wanted_category:
+            continue
+
+        if wanted_region != "all" and region != wanted_region:
+            continue
+
+        article_copy = dict(article)
+        article_copy["category"] = category
+        article_copy["region"] = region
+
+        result.append(article_copy)
+
+    return result
+
+
+# ============================================================
+# 5. ARCHITECTURE BUILDINGS LIBRARY
+# ============================================================
+
+BUILDINGS = [
+    {
+        "name": "Heydar Aliyev Center",
+        "location": {
+            "ru": "Баку, Азербайджан",
+            "kk": "Баку, Әзербайжан",
+            "en": "Baku, Azerbaijan",
+        },
+        "architect": "Zaha Hadid Architects",
+        "year": "2012",
+        "feature": {
+            "ru": "Плавные поверхности и непрерывные линии формируют единый архитектурный объём. Здание показывает, как сложная геометрия влияет на восприятие общественного пространства.",
+            "kk": "Ирек беттер мен үздіксіз сызықтар біртұтас сәулеттік көлем қалыптастырады. Ғимарат күрделі геометрияның қоғамдық кеңістікке әсерін көрсетеді.",
+            "en": "Fluid surfaces and continuous lines create a unified architectural volume. The project demonstrates how complex geometry shapes public space.",
+        },
+        "url": "https://www.heydaraliyevcenter.az/",
+        "tag": "PARAMETRIC DESIGN",
+    },
+    {
+        "name": "Louvre Abu Dhabi",
+        "location": {
+            "ru": "Абу-Даби, ОАЭ",
+            "kk": "Әбу-Даби, БАӘ",
+            "en": "Abu Dhabi, UAE",
+        },
+        "architect": "Jean Nouvel",
+        "year": "2017",
+        "feature": {
+            "ru": "Купол создаёт эффект светового дождя. Перфорированная конструкция управляет естественным освещением и формирует комфортную тень.",
+            "kk": "Күмбез жарық жаңбыры әсерін тудырады. Перфорацияланған құрылым табиғи жарықты реттеп, көлеңке қалыптастырады.",
+            "en": "The dome creates a rain-of-light effect. Its layered geometry filters daylight and provides shade.",
+        },
+        "url": "https://www.louvreabudhabi.ae/",
+        "tag": "LIGHT & SHADOW",
+    },
+    {
+        "name": "Salk Institute",
+        "location": {
+            "ru": "Ла-Хойя, США",
+            "kk": "Ла-Хойя, АҚШ",
+            "en": "La Jolla, USA",
+        },
+        "architect": "Louis Kahn",
+        "year": "1965",
+        "feature": {
+            "ru": "Симметричная композиция, бетон и открытый двор создают выразительную связь между архитектурой, горизонтом и океаном.",
+            "kk": "Симметрия, бетон және ашық аула сәулет, көкжиек пен мұхит арасындағы байланысты көрсетеді.",
+            "en": "A symmetrical composition, concrete and an open courtyard connect architecture, horizon and ocean.",
+        },
+        "url": "https://www.salk.edu/about/architecture/",
+        "tag": "COMPOSITION",
+    },
+    {
+        "name": "Sydney Opera House",
+        "location": {
+            "ru": "Сидней, Австралия",
+            "kk": "Сидней, Аустралия",
+            "en": "Sydney, Australia",
+        },
+        "architect": "Jørn Utzon",
+        "year": "1973",
+        "feature": {
+            "ru": "Система оболочек стала главным элементом силуэта здания. Проект показывает роль конструктивной идеи в создании узнаваемого образа.",
+            "kk": "Қабықшалар жүйесі ғимараттың басты көркемдік элементіне айналды. Жоба конструктивтік идеяның маңызын көрсетеді.",
+            "en": "Its shell structures define the building's silhouette. The project shows how structural ideas can shape architectural identity.",
+        },
+        "url": "https://www.sydneyoperahouse.com/",
+        "tag": "STRUCTURE",
+    },
+    {
+        "name": "Fallingwater",
+        "location": {
+            "ru": "Пенсильвания, США",
+            "kk": "Пенсильвания, АҚШ",
+            "en": "Pennsylvania, USA",
+        },
+        "architect": "Frank Lloyd Wright",
+        "year": "1939",
+        "feature": {
+            "ru": "Консольные террасы продолжают горизонтальные линии скал. Здание связано с природным рельефом и водопадом.",
+            "kk": "Консольді террасалар жартастардың көлденең сызықтарын жалғастырады. Ғимарат табиғи рельеф пен сарқырамамен байланысады.",
+            "en": "Cantilevered terraces extend the horizontal lines of the rocks. The house responds directly to the landscape and waterfall.",
+        },
+        "url": "https://fallingwater.org/",
+        "tag": "LANDSCAPE",
+    },
+    {
+        "name": "Khan Shatyr",
+        "location": {
+            "ru": "Астана, Казахстан",
+            "kk": "Астана, Қазақстан",
+            "en": "Astana, Kazakhstan",
+        },
+        "architect": "Foster + Partners",
+        "year": "2010",
+        "feature": {
+            "ru": "Большая прозрачная оболочка создаёт внутреннее общественное пространство. Проект учитывает климатические условия Астаны.",
+            "kk": "Үлкен мөлдір қабық ішкі қоғамдық кеңістік қалыптастырады. Жоба Астана климатының ерекшеліктерін ескереді.",
+            "en": "A large transparent enclosure creates an indoor public space. The project responds to Astana's climate.",
+        },
+        "url": "https://www.fosterandpartners.com/projects/khan-shatyr-entertainment-centre",
+        "tag": "CLIMATE DESIGN",
+    },
+    {
+        "name": "Centre Pompidou",
+        "location": {
+            "ru": "Париж, Франция",
+            "kk": "Париж, Франция",
+            "en": "Paris, France",
+        },
+        "architect": "Renzo Piano & Richard Rogers",
+        "year": "1977",
+        "feature": {
+            "ru": "Инженерные коммуникации вынесены на фасад. Это освобождает внутренние пространства и превращает конструкцию в часть архитектурного образа.",
+            "kk": "Инженерлік жүйелер қасбетке шығарылған. Бұл ішкі кеңістікті босатып, конструкцияны сәулеттік бейненің бөлігіне айналдырады.",
+            "en": "Services are exposed on the facade. This frees the interior and makes the structure part of the architectural expression.",
+        },
+        "url": "https://www.centrepompidou.fr/en",
+        "tag": "HIGH-TECH",
+    },
+]
+
+
+ARCHITECTURE_IDEAS = [
+    {
+        "title": {
+            "ru": "Начинай проект с движения человека",
+            "kk": "Жобаны адам қозғалысынан баста",
+            "en": "Start with human movement",
+        },
+        "text": {
+            "ru": "Нарисуй основные маршруты до разработки фасада. Проверь, как человек входит, перемещается между зонами и выходит из здания.",
+            "kk": "Қасбетті жобаламас бұрын негізгі қозғалыс бағыттарын сыз. Адамның ғимаратқа кіруін, аймақтар арасында қозғалуын және шығуын тексер.",
+            "en": "Map the main circulation routes before designing the facade. Check how people enter, move between zones and leave the building.",
+        },
+    },
+    {
+        "title": {
+            "ru": "Используй естественное освещение",
+            "kk": "Табиғи жарықты пайдалан",
+            "en": "Use natural daylight",
+        },
+        "text": {
+            "ru": "Учитывай ориентацию здания по сторонам света. Размещай рабочие и жилые зоны с учётом солнечного света и перегрева.",
+            "kk": "Ғимараттың күнге қатысты бағытын ескер. Жұмыс және тұрғын аймақтарды күн сәулесі мен қызып кету жағдайына қарай орналастыр.",
+            "en": "Consider the building's orientation. Place work and living areas with daylight and overheating in mind.",
+        },
+    },
+    {
+        "title": {
+            "ru": "Проверяй проект в разрезе",
+            "kk": "Жобаны қимада тексер",
+            "en": "Review the section",
+        },
+        "text": {
+            "ru": "План не показывает всю пространственную структуру. Разрез помогает проверить высоту помещений, лестницы, уровни и естественный свет.",
+            "kk": "Жоспар кеңістіктің толық құрылымын көрсетпейді. Қима бөлме биіктігін, баспалдақты, деңгейлерді және табиғи жарықты тексеруге көмектеседі.",
+            "en": "A plan does not show the full spatial structure. Sections help review room heights, stairs, levels and daylight.",
+        },
+    },
+    {
+        "title": {
+            "ru": "Проектируй гибкие пространства",
+            "kk": "Икемді кеңістіктерді жобала",
+            "en": "Design flexible spaces",
+        },
+        "text": {
+            "ru": "Продумай, как помещение будет использоваться через 5–10 лет. Модульная мебель и свободная планировка упрощают изменения.",
+            "kk": "Бөлменің 5–10 жылдан кейін қалай қолданылатынын ойластыр. Модульдік жиһаз бен еркін жоспарлау өзгерістерді жеңілдетеді.",
+            "en": "Think about how a room could be used in 5–10 years. Modular furniture and flexible layouts make adaptation easier.",
+        },
+    },
+    {
+        "title": {
+            "ru": "Учитывай климат и материалы",
+            "kk": "Климат пен материалдарды ескер",
+            "en": "Consider climate and materials",
+        },
+        "text": {
+            "ru": "Подбирай материалы с учётом температуры, влажности, ветра и обслуживания. Это влияет на срок службы здания.",
+            "kk": "Материалдарды температура, ылғалдылық, жел және күтім жағдайына қарай таңда. Бұл ғимараттың қызмет ету мерзіміне әсер етеді.",
+            "en": "Choose materials based on temperature, humidity, wind and maintenance. These factors affect building life.",
+        },
+    },
+    {
+        "title": {
+            "ru": "Не забывай о масштабе человека",
+            "kk": "Адам масштабын ұмытпа",
+            "en": "Keep human scale in mind",
+        },
+        "text": {
+            "ru": "Сравни высоту дверей, ширину проходов, размеры мебели и высоту этажей. Человек должен комфортно пользоваться пространством.",
+            "kk": "Есік биіктігін, өту жолдарының енін, жиһаз өлшемін және қабат биіктігін салыстыр. Кеңістік адамға ыңғайлы болуы керек.",
+            "en": "Compare door heights, corridor widths, furniture dimensions and floor heights. Spaces should feel comfortable to use.",
+        },
+    },
+    {
+        "title": {
+            "ru": "Работай с пустым пространством",
+            "kk": "Бос кеңістікпен жұмыс істе",
+            "en": "Design the space between buildings",
+        },
+        "text": {
+            "ru": "Двор, терраса, атриум и площадь влияют на качество проекта так же, как внутренние помещения.",
+            "kk": "Аула, терраса, атриум және алаң ішкі бөлмелер сияқты жобаның сапасына әсер етеді.",
+            "en": "Courtyards, terraces, atriums and plazas are as important to a project as interior rooms.",
+        },
+    },
+    {
+        "title": {
+            "ru": "Используй повторение элементов",
+            "kk": "Элементтердің қайталануын пайдалан",
+            "en": "Use repetition and rhythm",
+        },
+        "text": {
+            "ru": "Повторение колонн, окон и конструктивных модулей создаёт ритм фасада и упрощает координацию проекта.",
+            "kk": "Бағандар, терезелер және конструктивтік модульдердің қайталануы қасбет ырғағын қалыптастырады және жобаны үйлестіреді.",
+            "en": "Repeating columns, windows and structural modules creates facade rhythm and simplifies coordination.",
+        },
+    },
+]
+
+
+# ============================================================
+# 6. DESIGN SYSTEM
+# ============================================================
 
 st.markdown("""
 <style>
-.stApp {
-    background: #0B1020;
-    color: #F1F5F9;
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --bg: #0A0F1D;
+    --sidebar: #10182A;
+    --panel: #141E33;
+    --panel-hover: #1A2740;
+    --border: #293957;
+    --text: #F1F5F9;
+    --muted: #B7C2D5;
+    --accent: #927BFF;
+    --accent-strong: #7359F5;
+    --accent-soft: #27214D;
+    --success: #54D6A0;
+    --warning: #F4C76A;
+    --danger: #FF7585;
 }
+
+html, body, [class*="css"] {
+    font-family: 'Inter', sans-serif;
+}
+
+.stApp {
+    background:
+        radial-gradient(
+            circle at 85% 5%,
+            rgba(111, 85, 220, 0.12),
+            transparent 28%
+        ),
+        var(--bg);
+    color: var(--text);
+}
+
 header[data-testid="stHeader"] {
+    background: rgba(10, 15, 29, 0.85);
+}
+
+[data-testid="stAppViewContainer"] {
     background: transparent;
 }
+
 section[data-testid="stSidebar"] {
-    background: #11182A;
-    border-right: 1px solid #26334D;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
 }
+
 section[data-testid="stSidebar"] * {
-    color: #E2E8F0;
+    color: var(--text);
 }
+
 .block-container {
-    padding-top: 2rem;
     max-width: 1500px;
+    padding-top: 2rem;
+    padding-bottom: 4rem;
 }
-h1, h2, h3 {
+
+h1, h2, h3, h4 {
+    color: #F8FAFC !important;
+    letter-spacing: -0.5px;
+}
+
+p, label, .stCaption, [data-testid="stMarkdownContainer"] p {
+    color: var(--muted);
+}
+
+a {
+    color: #B9AFFF !important;
+}
+
+a:hover {
+    color: #D1C9FF !important;
+}
+
+hr {
+    border-color: var(--border);
+}
+
+[data-testid="stMetric"] {
+    background: linear-gradient(145deg, #17233B, #121B2E);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 19px 21px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+[data-testid="stMetric"]:hover {
+    transform: translateY(-3px);
+    border-color: #7869D8;
+}
+
+[data-testid="stMetricLabel"] {
+    color: #B7C2D5 !important;
+}
+
+[data-testid="stMetricValue"] {
+    color: #B9ACFF !important;
+    font-weight: 800;
+}
+
+.stButton button,
+.stDownloadButton button {
+    background: linear-gradient(135deg, #7862EF, #6049D2);
+    color: #FFFFFF !important;
+    border: 1px solid #8878F5;
+    border-radius: 11px;
+    min-height: 42px;
+    font-weight: 650;
+    transition: all 0.2s ease;
+}
+
+.stButton button:hover,
+.stDownloadButton button:hover {
+    background: linear-gradient(135deg, #927FFF, #745EF0);
+    border-color: #B0A3FF;
+    transform: translateY(-2px);
+}
+
+.stButton button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid #B8ACFF !important;
+    outline-offset: 3px;
+}
+
+.stButton button[kind="secondary"] {
+    background: #18243A;
+    border: 1px solid #344563;
+}
+
+.stButton button[kind="secondary"]:hover {
+    background: #253453;
+    border-color: #8172E8;
+}
+
+input, textarea {
     color: #F8FAFC !important;
 }
-p, label, span {
-    color: #CBD5E1;
+
+[data-baseweb="input"],
+[data-baseweb="textarea"],
+[data-baseweb="select"] > div {
+    background: #151F34 !important;
+    border-color: #354663 !important;
+    border-radius: 10px !important;
 }
-div[data-testid="stMetric"] {
-    background: #151F34;
-    border: 1px solid #293752;
-    padding: 20px;
-    border-radius: 16px;
+
+[data-baseweb="select"] * {
+    color: #F1F5F9 !important;
 }
-div[data-testid="stMetricValue"] {
-    color: #A5B4FC;
+
+[data-testid="stFileUploader"] {
+    background: #141E33;
+    border: 1px dashed #56658A;
+    border-radius: 14px;
+    padding: 12px;
 }
-div[data-testid="stMetricLabel"] {
-    color: #94A3B8;
+
+[data-testid="stExpander"] {
+    background: #141E33;
+    border: 1px solid var(--border);
+    border-radius: 13px;
 }
-.stButton button {
-    background: #6657D9;
-    color: white;
-    border: none;
-    border-radius: 10px;
-    min-height: 42px;
-    font-weight: 600;
+
+[data-testid="stChatMessage"] {
+    background: #141E33;
+    border: 1px solid var(--border);
+    border-radius: 14px;
 }
-.stButton button:hover {
-    background: #8174EF;
-    color: white;
-    border: none;
+
+[data-testid="stProgressBar"] > div > div {
+    background: linear-gradient(90deg, #7661E9, #B39CFF);
 }
-div[data-testid="stTextInput"] input,
-div[data-testid="stNumberInput"] input,
-div[data-testid="stTextArea"] textarea {
-    background: #151F34;
-    color: white;
-    border: 1px solid #35445F;
-    border-radius: 9px;
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(
+            circle at 88% 15%,
+            rgba(151, 126, 255, 0.28),
+            transparent 28%
+        ),
+        linear-gradient(120deg, #202A4B, #151D35 65%, #201C42);
+    border: 1px solid #46517A;
+    border-radius: 24px;
+    padding: 38px;
+    margin-bottom: 26px;
+    animation: fadeIn 0.6s ease both;
 }
-div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
-    background: #151F34;
-    color: white;
-    border-color: #35445F;
+
+.hero-label {
+    display: inline-block;
+    color: #D0C8FF;
+    background: rgba(139, 117, 255, 0.15);
+    border: 1px solid rgba(175, 160, 255, 0.35);
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 18px;
 }
-.card {
-    background: #151F34;
-    border: 1px solid #293752;
-    border-radius: 16px;
+
+.hero h1 {
+    font-size: clamp(28px, 4vw, 43px);
+    font-weight: 800;
+    line-height: 1.15;
+    margin: 0 0 12px 0;
+}
+
+.hero p {
+    font-size: 16px;
+    max-width: 680px;
+    line-height: 1.7;
+    color: #D1D9EA;
+}
+
+.hero-small {
+    color: #B9ACFF !important;
+    font-size: 12px !important;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-top: 22px;
+}
+
+.section-eyebrow {
+    color: #B9ACFF;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+    margin-bottom: 7px;
+}
+
+.section-description {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: -8px;
+    margin-bottom: 20px;
+}
+
+.tool-card {
+    background: linear-gradient(145deg, #17233B, #121B2E);
+    border: 1px solid var(--border);
+    border-radius: 17px;
     padding: 22px;
-    min-height: 130px;
+    min-height: 135px;
+    margin-bottom: 12px;
+    transition: all 0.22s ease;
+}
+
+.tool-card:hover {
+    transform: translateY(-4px);
+    border-color: #8271ED;
+    background: var(--panel-hover);
+}
+
+.tool-icon {
+    font-size: 25px;
+    margin-bottom: 14px;
+}
+
+.tool-title {
+    color: #F8FAFC;
+    font-size: 16px;
+    font-weight: 750;
+}
+
+.news-card {
+    background: linear-gradient(145deg, #17233B, #121B2E);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 20px;
+    min-height: 220px;
+    margin-bottom: 13px;
+    transition: all 0.2s ease;
+}
+
+.news-card:hover {
+    border-color: #8473F2;
+    transform: translateY(-3px);
+}
+
+.news-meta {
+    color: #AFA4F8;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.7px;
     margin-bottom: 12px;
 }
-.card-label {
-    color: #94A3B8;
-    font-size: 14px;
+
+.news-title {
+    color: #F8FAFC;
+    font-size: 17px;
+    font-weight: 750;
+    line-height: 1.45;
+    margin-bottom: 10px;
 }
-.card-value {
-    color: #A5B4FC;
-    font-size: 29px;
+
+.news-description {
+    color: #B7C2D5;
+    font-size: 13px;
+    line-height: 1.65;
+    margin-bottom: 15px;
+}
+
+.news-source {
+    color: #AFA4F8;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.feature-card {
+    background:
+        radial-gradient(
+            circle at 90% 0%,
+            rgba(153, 129, 255, 0.2),
+            transparent 40%
+        ),
+        linear-gradient(145deg, #1A2742, #151C32);
+    border: 1px solid #414E74;
+    border-radius: 19px;
+    padding: 23px;
+    min-height: 280px;
+}
+
+.feature-tag {
+    display: inline-block;
+    color: #D4CDFF;
+    background: rgba(139, 117, 255, 0.16);
+    border: 1px solid rgba(175, 160, 255, 0.25);
+    border-radius: 30px;
+    padding: 6px 10px;
+    font-size: 10px;
     font-weight: 800;
-    margin-top: 10px;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
 }
-.hero {
-    background: linear-gradient(120deg, #252C50, #171F38);
-    border: 1px solid #39466B;
-    border-radius: 20px;
-    padding: 35px;
-    margin-bottom: 25px;
+
+.feature-card h3 {
+    font-size: 22px;
+    margin-bottom: 10px;
 }
-.hero h1 {
-    font-size: 32px;
+
+.feature-card p {
+    font-size: 13px;
+    line-height: 1.7;
 }
-div[data-testid="stExpander"] {
-    background: #151F34;
-    border: 1px solid #293752;
+
+.idea-card {
+    background: linear-gradient(130deg, #24214A, #171F38);
+    border: 1px solid #514A83;
+    border-radius: 19px;
+    padding: 24px;
+    min-height: 210px;
+}
+
+.idea-label {
+    color: #C6BAFF;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    margin-bottom: 12px;
+}
+
+.idea-card h3 {
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.idea-card p {
+    color: #D2D7E7;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.info-panel {
+    background: #141E33;
+    border: 1px solid var(--border);
+    border-left: 3px solid #927BFF;
     border-radius: 12px;
+    padding: 17px 19px;
+    margin: 12px 0;
 }
-hr {
-    border-color: #293752;
+
+.info-panel p {
+    margin: 0;
+    line-height: 1.65;
+}
+
+.sidebar-brand {
+    background: linear-gradient(135deg, #252D50, #171E36);
+    border: 1px solid #3B466A;
+    border-radius: 15px;
+    padding: 17px;
+    margin-bottom: 15px;
+}
+
+.sidebar-brand h2 {
+    margin: 0;
+    font-size: 21px;
+}
+
+.sidebar-brand p {
+    color: #B9ACFF;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin: 7px 0 0 0;
+}
+
+.status-dot {
+    color: #63D9A8;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(9px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 800px) {
+    .block-container {
+        padding: 1rem;
+    }
+
+    .hero {
+        padding: 24px;
+    }
+
+    .news-card {
+        min-height: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
 </style>
 """, unsafe_allow_html=True)
 
 
-# ---------------- SIDEBAR ----------------
+# ============================================================
+# 7. SIDEBAR
+# ============================================================
 
 PAGES = {
     "dashboard": tr["dashboard"],
@@ -276,16 +1507,26 @@ PAGES = {
 }
 
 with st.sidebar:
-    st.markdown("## 📐 PLANWISE AI")
-    st.caption("ARCHITECTURE WORKSPACE")
-    st.divider()
+    st.markdown(
+        """
+        <div class="sidebar-brand">
+            <h2>📐 PLANWISE AI</h2>
+            <p>ARCHITECTURE WORKSPACE</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     for key, title in PAGES.items():
         if st.button(
             title,
             key=f"nav_{key}",
             use_container_width=True,
-            type="primary" if st.session_state.page == key else "secondary",
+            type=(
+                "primary"
+                if st.session_state.page == key
+                else "secondary"
+            ),
         ):
             st.session_state.page = key
             st.rerun()
@@ -302,16 +1543,26 @@ with st.sidebar:
         st.session_state.language = LANGS[selected_language]
         st.rerun()
 
-    st.caption("PLANWISE AI • 2026")
+    st.divider()
+    st.caption("PLANWISE AI • ARCHITECTURE TECHNOLOGY")
+    st.caption("Version 3.0")
 
 
 page = st.session_state.page
 
 
+# ============================================================
+# 8. COMMON FUNCTIONS
+# ============================================================
+
 def section_title(title, description=None):
     st.title(title)
+
     if description:
-        st.caption(description)
+        st.markdown(
+            f'<div class="section-description">{html.escape(description)}</div>',
+            unsafe_allow_html=True,
+        )
 
 
 def show_report(report):
@@ -321,17 +1572,26 @@ def show_report(report):
 
     st.subheader(tr["result"])
 
-    score = report.get("score", 0)
-    st.metric("Предварительное соответствие", f"{score}/100")
+    try:
+        score = float(report.get("score", 0))
+    except (ValueError, TypeError):
+        score = 0
 
-    st.progress(max(0, min(100, score)) / 100)
+    score = max(0, min(100, score))
+
+    st.metric(
+        "Предварительное соответствие",
+        f"{score:.0f}/100",
+    )
+
+    st.progress(score / 100)
 
     st.info(report.get("summary", ""))
-
     st.caption(report.get("score_note", ""))
 
     for item in report.get("checks", []):
         status = item.get("status", "warning")
+
         icon = {
             "ok": "🟢",
             "error": "🔴",
@@ -339,28 +1599,33 @@ def show_report(report):
         }.get(status, "🟡")
 
         with st.expander(
-            f"{icon} {item.get('norm')} · {item.get('zone')}"
+            f"{icon} {item.get('norm', 'Проверка')} · {item.get('zone', '')}"
         ):
-            st.write("**Категория:**", item.get("category"))
-            st.write("**Пункт:**", item.get("clause"))
-            st.write("**Статус:**", status)
-            st.write("**Замечание:**", item.get("comment"))
-            st.write("**Доказательство:**", item.get("evidence"))
-            st.write("**Рекомендация:**", item.get("fix"))
+            st.write("Категория:", item.get("category"))
+            st.write("Пункт:", item.get("clause"))
+            st.write("Статус:", status)
+            st.write("Замечание:", item.get("comment"))
+            st.write("Доказательство:", item.get("evidence"))
+            st.write("Рекомендация:", item.get("fix"))
+
             st.caption(
-                "Уверенность: " + item.get("confidence", "low")
+                "Уверенность: " + str(item.get("confidence", "low"))
             )
 
     if report.get("not_assessed"):
         st.subheader("Не удалось проверить")
+
         for item in report["not_assessed"]:
             if isinstance(item, dict):
                 st.warning(
                     f"{item.get('category')}: {item.get('reason')}"
                 )
+            else:
+                st.warning(str(item))
 
     if report.get("missing_data"):
         st.subheader("Недостающие данные")
+
         for item in report["missing_data"]:
             st.write("•", item)
 
@@ -370,31 +1635,129 @@ def show_report(report):
     )
 
 
-# ---------------- DASHBOARD ----------------
+def format_money(value):
+    return f"{value:,.0f} ₸".replace(",", " ")
+
+
+def add_news_to_chat(article):
+    prompt = (
+        "Разбери эту архитектурную публикацию. "
+        "Объясни архитектурную концепцию, конструктивные решения, "
+        "материалы, планировочные особенности и идеи, которые "
+        "студент архитектуры сможет применить в учебном проекте.\n\n"
+        f"Название: {article['title']}\n"
+        f"Источник: {article['source']}\n"
+        f"Ссылка: {article['url']}"
+    )
+
+    st.session_state.chat.append({
+        "role": "user",
+        "content": prompt,
+    })
+
+    st.session_state.page = "assistant"
+    st.rerun()
+
+
+def render_news_card(article, index):
+    title = html.escape(article.get("title", ""))
+    description = html.escape(
+        article.get("description", "")
+    )
+
+    source = html.escape(article.get("source", ""))
+    category = html.escape(article.get("category", ""))
+    region = html.escape(article.get("region", ""))
+
+    url = html.escape(
+        article.get("url", ""),
+        quote=True,
+    )
+
+    date_value = article.get("date")
+
+    if date_value:
+        date_text = date_value.strftime("%d.%m.%Y")
+    else:
+        date_text = "—"
+
+    st.markdown(
+        f"""
+        <div class="news-card">
+            <div class="news-meta">
+                {category.upper()} · {region.upper()} · {date_text}
+            </div>
+            <div class="news-title">{title}</div>
+            <div class="news-description">{description}</div>
+            <div class="news-source">{source}</div>
+            <p style="margin-top:12px; margin-bottom:0;">
+                <a href="{url}" target="_blank" rel="noopener noreferrer">
+                    {html.escape(dt["open_article"])} ↗
+                </a>
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    if st.button(
+        dt["discuss"],
+        key=f"discuss_news_{index}",
+        use_container_width=True,
+    ):
+        add_news_to_chat(article)
+
+
+# ============================================================
+# 9. DASHBOARD
+# ============================================================
 
 if page == "dashboard":
 
     st.markdown(
         f"""
         <div class="hero">
-            <h1>{tr['welcome']}</h1>
-            <p>{tr['subtitle']}</p>
-            <p>PLANWISE AI / ARCHITECTURE TECHNOLOGY</p>
+            <div class="hero-label">{dt["digest"]}</div>
+            <h1>{html.escape(tr["welcome"])}</h1>
+            <p>{html.escape(tr["subtitle"])}</p>
+            <p class="hero-small">
+                PLANWISE AI / ARCHITECTURE TECHNOLOGY
+            </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
+    # Main metrics
+
     c1, c2, c3 = st.columns(3)
 
-    c1.metric(tr["projects_count"], len(st.session_state.projects))
-    c2.metric(tr["analyses"], len(st.session_state.reports))
+    c1.metric(
+        tr["projects_count"],
+        len(st.session_state.projects),
+    )
+
+    c2.metric(
+        tr["analyses"],
+        len(st.session_state.reports),
+    )
+
     c3.metric(
         tr["budget_total"],
-        f"{st.session_state.total_budget:,.0f} ₸".replace(",", " ")
+        format_money(st.session_state.total_budget),
+    )
+
+    st.divider()
+
+    # Main tools
+
+    st.markdown(
+        f'<div class="section-eyebrow">{dt["architecture_world"]}</div>',
+        unsafe_allow_html=True,
     )
 
     st.subheader(tr["tools"])
+    st.caption(dt["tools_desc"])
 
     tools = [
         ("📁", tr["projects"], "projects"),
@@ -411,44 +1774,277 @@ if page == "dashboard":
         with col:
             st.markdown(
                 f"""
-                <div class="card">
-                    <h2>{icon}</h2>
-                    <h3>{title}</h3>
+                <div class="tool-card">
+                    <div class="tool-icon">{icon}</div>
+                    <div class="tool-title">{html.escape(title)}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
 
+            open_label = {
+                "ru": "Открыть",
+                "kk": "Ашу",
+                "en": "Open",
+            }[lang]
+
             if st.button(
-                "Открыть" if lang == "ru" else (
-                    "Ашу" if lang == "kk" else "Open"
-                ),
+                open_label,
                 key=f"tool_{target}",
                 use_container_width=True,
             ):
                 st.session_state.page = target
                 st.rerun()
 
+    st.divider()
+
+    # Building of the week
+
+    today = datetime.now()
+    week_number = today.isocalendar().week
+    building = BUILDINGS[week_number % len(BUILDINGS)]
+
+    st.markdown(
+        f'<div class="section-eyebrow">{dt["building_week"].upper()}</div>',
+        unsafe_allow_html=True,
+    )
+
+    col_building, col_idea = st.columns([1.15, 0.85])
+
+    with col_building:
+        st.markdown(
+            f"""
+            <div class="feature-card">
+                <div class="feature-tag">
+                    {html.escape(building["tag"])}
+                </div>
+                <h3>{html.escape(building["name"])}</h3>
+                <p>
+                    <b>{html.escape(dt["architect"])}:</b>
+                    {html.escape(building["architect"])}
+                </p>
+                <p>
+                    <b>{html.escape(dt["location"])}:</b>
+                    {html.escape(building["location"][lang])}
+                </p>
+                <p>
+                    <b>{html.escape(dt["year"])}:</b>
+                    {html.escape(building["year"])}
+                </p>
+                <p>{html.escape(building["feature"][lang])}</p>
+                <a href="{html.escape(building["url"], quote=True)}"
+                   target="_blank" rel="noopener noreferrer">
+                    {html.escape(dt["view_project"])} ↗
+                </a>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    with col_idea:
+        idea_index = today.timetuple().tm_yday % len(ARCHITECTURE_IDEAS)
+        idea = ARCHITECTURE_IDEAS[idea_index]
+
+        st.markdown(
+            f"""
+            <div class="idea-card">
+                <div class="idea-label">
+                    {dt["idea_day"].upper()}
+                </div>
+                <h3>{html.escape(idea["title"][lang])}</h3>
+                <p>{html.escape(idea["text"][lang])}</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    st.divider()
+
+    # Architecture news
+
+    st.markdown(
+        f'<div class="section-eyebrow">ARCHITECTURE NEWS</div>',
+        unsafe_allow_html=True,
+    )
+
+    st.subheader(dt["latest_desc"])
+    st.caption(dt["original_language"])
+
+    filter_col1, filter_col2, filter_col3 = st.columns([1, 1, 0.8])
+
+    with filter_col1:
+        selected_category = st.selectbox(
+            dt["news_category"],
+            NEWS_CATEGORIES[lang],
+            key="news_category_filter",
+        )
+
+    with filter_col2:
+        selected_region = st.selectbox(
+            dt["news_region"],
+            NEWS_REGIONS[lang],
+            key="news_region_filter",
+        )
+
+    with filter_col3:
+        st.write("")
+        st.write("")
+
+        if st.button(
+            dt["refresh"],
+            use_container_width=True,
+        ):
+            load_architecture_news.clear()
+            st.rerun()
+
+    with st.spinner("Loading architecture news..."):
+        news_data = load_architecture_news()
+
+    articles = news_data["articles"]
+
+    successful_sources = news_data["successful_sources"]
+    failed_sources = news_data["failed_sources"]
+
+    st.caption(
+        f'{dt["source_status"]}: '
+        f'{len(successful_sources)}/{len(NEWS_FEEDS)}'
+    )
+
+    if successful_sources:
+        st.caption(
+            f'{dt["source"]}: ' + ", ".join(successful_sources)
+        )
+
+    if failed_sources:
+        st.caption(
+            "Не удалось подключиться: " + ", ".join(failed_sources)
+        )
+
+    filtered_articles = filter_news(
+        articles,
+        selected_category,
+        selected_region,
+        lang,
+    )
+
+    st.caption(
+        f'{dt["news_count"]}: {len(filtered_articles)}'
+    )
+
+    if filtered_articles:
+        news_to_show = filtered_articles[:10]
+
+        for start in range(0, len(news_to_show), 2):
+            news_cols = st.columns(2)
+
+            for offset, col in enumerate(news_cols):
+                article_index = start + offset
+
+                if article_index >= len(news_to_show):
+                    break
+
+                with col:
+                    render_news_card(
+                        news_to_show[article_index],
+                        article_index,
+                    )
+
+    elif articles:
+        st.info(dt["news_filter_empty"])
+
+    else:
+        st.warning(dt["no_news"])
+
+        st.markdown(
+            """
+            - [Dezeen](https://www.dezeen.com/architecture/)
+            - [ArchDaily](https://www.archdaily.com/)
+            - [The Architect's Newspaper](https://www.archpaper.com/)
+            """
+        )
+
+    st.caption(dt["updated"])
+
+    st.divider()
+
+    # Buildings library
+
+    st.markdown(
+        f'<div class="section-eyebrow">ARCHITECTURE LIBRARY</div>',
+        unsafe_allow_html=True,
+    )
+
+    st.subheader(dt["explore"])
+
+    building_cols = st.columns(3)
+
+    for index, item in enumerate(BUILDINGS):
+        with building_cols[index % 3]:
+            with st.expander(item["name"]):
+                st.write(
+                    f'**{dt["architect"]}:** {item["architect"]}'
+                )
+
+                st.write(
+                    f'**{dt["location"]}:** {item["location"][lang]}'
+                )
+
+                st.write(
+                    f'**{dt["year"]}:** {item["year"]}'
+                )
+
+                st.write(item["feature"][lang])
+
+                st.markdown(
+                    f'[Официальный сайт проекта]({item["url"]})'
+                )
+
+    st.divider()
+
+    # Recent reports
+
+    st.subheader(dt["recent_reports"])
+
     if st.session_state.reports:
-        st.subheader("Последние проверки")
         for report in reversed(st.session_state.reports[-3:]):
             st.write(
-                f"📐 {report.get('building_type', 'Объект')} · "
-                f"{report.get('score', 0)}/100"
+                f'📐 {report.get("building_type", "Объект")} · '
+                f'{report.get("score", 0)}/100'
             )
+    else:
+        st.info(dt["no_reports"])
+
+    if not st.session_state.projects:
+        st.info(dt["no_projects"])
 
 
-# ---------------- PROJECTS ----------------
+# ============================================================
+# 10. PROJECTS
+# ============================================================
 
 elif page == "projects":
 
     section_title(
         tr["projects"],
-        "Создавай и отслеживай архитектурные проекты."
+        "Создавай и отслеживай архитектурные проекты.",
+    )
+
+    st.markdown(
+        """
+        <div class="info-panel">
+            <p>
+                <b>Совет:</b> указывай название, тип объекта и планируемый
+                бюджет. Так тебе будет проще сравнивать проекты и следить
+                за затратами.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
     with st.form("project_form"):
         name = st.text_input(tr["project_name"])
+
         project_type = st.selectbox(
             tr["project_type"],
             [
@@ -459,6 +2055,7 @@ elif page == "projects":
                 "Другое",
             ],
         )
+
         budget = st.number_input(
             tr["budget_input"],
             min_value=0,
@@ -475,7 +2072,9 @@ elif page == "projects":
                 "type": project_type,
                 "budget": budget,
             })
+
             st.session_state.total_budget += budget
+
             st.success("Проект создан!")
             st.rerun()
         else:
@@ -489,24 +2088,40 @@ elif page == "projects":
         for i, project in enumerate(st.session_state.projects):
             with st.expander(project["name"]):
                 st.write("Тип:", project["type"])
-                st.write(
-                    "Бюджет:",
-                    f"{project['budget']:,.0f} ₸".replace(",", " ")
-                )
+                st.write("Бюджет:", format_money(project["budget"]))
 
-                if st.button("Удалить", key=f"delete_project_{i}"):
+                if st.button(
+                    "Удалить",
+                    key=f"delete_project_{i}",
+                ):
                     st.session_state.total_budget -= project["budget"]
                     st.session_state.projects.pop(i)
                     st.rerun()
 
 
-# ---------------- DRAWING ANALYSIS ----------------
+# ============================================================
+# 11. DRAWING ANALYSIS
+# ============================================================
 
 elif page == "analysis":
 
     section_title(
         tr["analysis"],
-        "Предварительный AI-анализ архитектурных чертежей."
+        "Предварительный AI-анализ архитектурных чертежей.",
+    )
+
+    st.markdown(
+        """
+        <div class="info-panel">
+            <p>
+                <b>Как получить более точный результат:</b>
+                загружай чертёж хорошего качества. Укажи этажность,
+                назначение помещений, размеры и дополнительные
+                требования к проекту.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
     uploaded = st.file_uploader(
@@ -515,7 +2130,11 @@ elif page == "analysis":
     )
 
     if uploaded:
-        st.image(uploaded, caption="Загруженный чертёж", use_container_width=True)
+        st.image(
+            uploaded,
+            caption="Загруженный чертёж",
+            use_container_width=True,
+        )
 
     building_type = st.selectbox(
         tr["building"],
@@ -547,7 +2166,10 @@ elif page == "analysis":
 
     notes = st.text_area(
         tr["notes"],
-        placeholder="Этажность, площадь, назначение, размеры..."
+        placeholder=(
+            "Этажность, площадь, назначение, размеры, "
+            "особенности планировки..."
+        ),
     )
 
     if st.button(tr["analyze"], type="primary"):
@@ -571,31 +2193,78 @@ elif page == "analysis":
                     f"Дополнительные данные: {notes}"
                 )
 
-                with st.spinner("Gemini анализирует чертёж..."):
-                    report = analyze_drawing_bytes(
-                        uploaded.getvalue(),
-                        api_key=key,
-                        notes=full_notes,
-                    )
+                try:
+                    with st.spinner("Gemini анализирует чертёж..."):
+                        report = analyze_drawing_bytes(
+                            uploaded.getvalue(),
+                            api_key=key,
+                            notes=full_notes,
+                        )
 
-                if "error" not in report:
-                    st.session_state.reports.append(report)
+                    if not isinstance(report, dict):
+                        report = {
+                            "error": "ИИ вернул результат в неизвестном формате."
+                        }
 
-                show_report(report)
+                    if "error" not in report:
+                        report["building_type"] = building_type
+                        report["city"] = city
+                        st.session_state.reports.append(report)
+
+                    show_report(report)
+
+                except Exception as error:
+                    st.error(f"Ошибка анализа: {error}")
 
 
-# ---------------- AI ARCHITECT ----------------
+# ============================================================
+# 12. AI ARCHITECT
+# ============================================================
 
 elif page == "assistant":
 
     section_title(
         tr["assistant"],
-        "AI-помощник по архитектуре, проектированию и строительству."
+        "AI-помощник по архитектуре, проектированию и строительству.",
+    )
+
+    st.markdown(
+        """
+        <div class="info-panel">
+            <p>
+                <b>AI Architect</b> поможет разобраться с планировкой,
+                архитектурной концепцией, композициями, материалами,
+                чертежами и презентацией проекта.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
     if st.button(tr["clear"]):
         st.session_state.chat = []
         st.rerun()
+
+    if not st.session_state.chat:
+        st.markdown("#### Примеры вопросов")
+
+        examples = [
+            "Как правильно организовать функциональное зонирование здания?",
+            "Объясни разницу между конструктивной и планировочной схемой.",
+            "Какие материалы подойдут для фасада общественного здания?",
+        ]
+
+        for i, example in enumerate(examples):
+            if st.button(
+                example,
+                key=f"assistant_example_{i}",
+                use_container_width=True,
+            ):
+                st.session_state.chat.append({
+                    "role": "user",
+                    "content": example,
+                })
+                st.rerun()
 
     for message in st.session_state.chat:
         with st.chat_message(message["role"]):
@@ -624,8 +2293,8 @@ elif page == "assistant":
                             st.session_state.chat[-20:],
                             key,
                         )
-                    except Exception as e:
-                        answer = f"Ошибка: {e}"
+                    except Exception as error:
+                        answer = f"Ошибка: {error}"
 
                 st.markdown(answer)
 
@@ -635,33 +2304,76 @@ elif page == "assistant":
             })
 
 
-# ---------------- BUDGET ----------------
+# ============================================================
+# 13. BUDGET
+# ============================================================
 
 elif page == "budget":
 
     section_title(
         tr["budget"],
-        "Расчёт количества материалов и стоимости строительства."
+        "Расчёт количества материалов и стоимости строительства.",
+    )
+
+    st.markdown(
+        """
+        <div class="info-panel">
+            <p>
+                Введи размеры помещения, площадь проёмов и цены материалов.
+                Смета рассчитает ориентировочную стоимость отделки.
+                Цены в таблице редактируются.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
     c1, c2, c3 = st.columns(3)
 
     with c1:
-        length = st.number_input(tr["length"], 0.1, value=5.0)
+        length = st.number_input(
+            tr["length"],
+            0.1,
+            value=5.0,
+        )
+
     with c2:
-        width = st.number_input(tr["width"], 0.1, value=4.0)
+        width = st.number_input(
+            tr["width"],
+            0.1,
+            value=4.0,
+        )
+
     with c3:
-        height = st.number_input(tr["height"], 0.5, value=2.8)
+        height = st.number_input(
+            tr["height"],
+            0.5,
+            value=2.8,
+        )
 
     c1, c2, c3 = st.columns(3)
 
     with c1:
-        openings = st.number_input(tr["openings"], 0.0, value=3.5)
+        openings = st.number_input(
+            tr["openings"],
+            0.0,
+            value=3.5,
+        )
+
     with c2:
-        waste = st.number_input(tr["waste"], 0.0, 50.0, 10.0)
+        waste = st.number_input(
+            tr["waste"],
+            0.0,
+            50.0,
+            10.0,
+        )
+
     with c3:
         budget = st.number_input(
-            tr["budget_input"], 0, value=5000000, step=100000
+            tr["budget_input"],
+            0,
+            value=5000000,
+            step=100000,
         )
 
     floor = length * width
@@ -672,6 +2384,7 @@ elif page == "budget":
     st.subheader("Параметры помещения")
 
     a, b, c = st.columns(3)
+
     a.metric("Площадь пола", f"{floor:.2f} м²")
     b.metric("Периметр", f"{perimeter:.2f} м")
     c.metric("Площадь стен", f"{walls:.2f} м²")
@@ -700,7 +2413,10 @@ elif page == "budget":
         df,
         use_container_width=True,
         hide_index=True,
-        disabled=["Материал", "Количество с запасом"],
+        disabled=[
+            "Материал",
+            "Количество с запасом",
+        ],
     )
 
     total = sum(
@@ -710,34 +2426,49 @@ elif page == "budget":
 
     st.metric(
         "Итоговая стоимость",
-        f"{total:,.0f} ₸".replace(",", " ")
+        format_money(total),
     )
 
     difference = budget - total
 
     if difference >= 0:
         st.success(
-            f"В пределах бюджета. Остаток: {difference:,.0f} ₸".replace(",", " ")
+            f"В пределах бюджета. Остаток: {format_money(difference)}"
         )
     else:
         st.error(
-            f"Превышение бюджета: {-difference:,.0f} ₸".replace(",", " ")
+            f"Превышение бюджета: {format_money(-difference)}"
         )
 
     st.caption(
-        "Это ориентировочный расчёт выбранных материалов. "
+        "Ориентировочный расчёт выбранных материалов. "
         "Он не включает стоимость всех строительных работ, "
         "конструкций, инженерных систем и оборудования."
     )
 
 
-# ---------------- SCALE CONVERTER ----------------
+# ============================================================
+# 14. SCALE CONVERTER
+# ============================================================
 
 elif page == "scale":
 
     section_title(
         tr["scale"],
-        "Перевод размеров между архитектурными масштабами."
+        "Перевод размеров между архитектурными масштабами.",
+    )
+
+    st.markdown(
+        """
+        <div class="info-panel">
+            <p>
+                Выбери исходный и целевой масштабы. Введи размер с чертежа.
+                Система рассчитает реальный размер и его значение
+                в новом масштабе.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
     scales = [1, 10, 20, 50, 100, 200, 500, 1000]
@@ -764,7 +2495,10 @@ elif page == "scale":
         value=120.0,
     )
 
-    unit = st.selectbox("Единица измерения", ["мм", "см"])
+    unit = st.selectbox(
+        "Единица измерения",
+        ["мм", "см"],
+    )
 
     input_mm = value * 10 if unit == "см" else value
 
@@ -773,42 +2507,106 @@ elif page == "scale":
 
     c1, c2, c3 = st.columns(3)
 
-    c1.metric("Реальный размер", f"{real_mm / 1000:.3f} м")
-    c2.metric("Новый размер", f"{result_mm:.2f} мм")
-    c3.metric("В сантиметрах", f"{result_mm / 10:.2f} см")
+    c1.metric(
+        "Реальный размер",
+        f"{real_mm / 1000:.3f} м",
+    )
+
+    c2.metric(
+        "Новый размер",
+        f"{result_mm:.2f} мм",
+    )
+
+    c3.metric(
+        "В сантиметрах",
+        f"{result_mm / 10:.2f} см",
+    )
+
+    st.markdown(
+        """
+        <div class="info-panel">
+            <p>
+                <b>Формула:</b><br>
+                Реальный размер = размер на чертеже × знаменатель
+                исходного масштаба.<br>
+                Новый размер = реальный размер ÷ знаменатель
+                целевого масштаба.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
-# ---------------- ANALYTICS ----------------
+# ============================================================
+# 15. ANALYTICS
+# ============================================================
 
 elif page == "analytics":
 
     section_title(
         tr["analytics"],
-        "Статистика твоих проектов и проверок."
+        "Статистика твоих проектов и проверок.",
     )
 
     c1, c2, c3 = st.columns(3)
 
-    c1.metric("Всего проектов", len(st.session_state.projects))
-    c2.metric("Всего анализов", len(st.session_state.reports))
+    c1.metric(
+        "Всего проектов",
+        len(st.session_state.projects),
+    )
 
-    scores = [
-        r["score"] for r in st.session_state.reports
-        if "score" in r
-    ]
+    c2.metric(
+        "Всего анализов",
+        len(st.session_state.reports),
+    )
+
+    scores = []
+
+    for report in st.session_state.reports:
+        try:
+            if "score" in report:
+                scores.append(float(report["score"]))
+        except (ValueError, TypeError):
+            continue
 
     average = sum(scores) / len(scores) if scores else 0
 
-    c3.metric("Средняя оценка", f"{average:.1f}/100")
+    c3.metric(
+        "Средняя оценка",
+        f"{average:.1f}/100",
+    )
 
     if scores:
         st.subheader("Результаты проверок")
+
         chart = pd.DataFrame({
             "Проверка": list(range(1, len(scores) + 1)),
             "Соответствие": scores,
         }).set_index("Проверка")
 
         st.line_chart(chart)
+
+        best_score = max(scores)
+        last_score = scores[-1]
+
+        if len(scores) > 1:
+            change = last_score - scores[-2]
+
+            if change > 0:
+                st.success(
+                    f"Последний результат выше предыдущего на {change:.1f} балла."
+                )
+            elif change < 0:
+                st.info(
+                    f"Последний результат ниже предыдущего на {abs(change):.1f} балла."
+                )
+            else:
+                st.info("Последний результат совпадает с предыдущим.")
+
+        st.caption(
+            f"Лучший результат: {best_score:.1f}/100"
+        )
 
     if st.session_state.projects:
         st.subheader("Бюджеты проектов")
@@ -821,19 +2619,95 @@ elif page == "analytics":
             project_df.set_index("name")["budget"]
         )
 
+        st.metric(
+            "Общий бюджет проектов",
+            format_money(
+                sum(
+                    project["budget"]
+                    for project in st.session_state.projects
+                )
+            ),
+        )
 
-# ---------------- SETTINGS ----------------
+    if not scores and not st.session_state.projects:
+        st.info(
+            "Здесь появится статистика после создания проектов "
+            "и выполнения анализа чертежей."
+        )
+
+
+# ============================================================
+# 16. SETTINGS
+# ============================================================
 
 elif page == "settings":
 
     section_title(
         tr["settings"],
-        "Настройки PLANWISE AI."
+        "Настройки PLANWISE AI.",
     )
 
-    st.write("Версия: 2.0")
+    st.subheader("Информация о приложении")
+
+    st.write("Версия: 3.0")
     st.write("AI Drawing Analysis: Gemini")
     st.write("AI Architect: Groq")
+    st.write("Architecture News: RSS")
+
+    st.divider()
+
+    st.subheader(dt["sources"])
+
+    st.markdown(
+        """
+        - [Dezeen Architecture](https://www.dezeen.com/architecture/)
+        - [ArchDaily](https://www.archdaily.com/)
+        - [The Architect's Newspaper](https://www.archpaper.com/)
+        """
+    )
+
+    st.caption(
+        "Новости загружаются из RSS-лент издательств. "
+        "Заголовки и описания принадлежат их авторам."
+    )
+
+    if st.button("Очистить кэш новостей"):
+        load_architecture_news.clear()
+        st.success("Кэш новостей очищен.")
+        st.rerun()
+
+    st.divider()
+
+    st.subheader("AI-сервисы")
+
+    gemini_key_exists = bool(os.getenv("GEMINI_API_KEY"))
+    groq_key_exists = bool(os.getenv("GROQ_API_KEY"))
+
+    try:
+        gemini_key_exists = gemini_key_exists or bool(
+            st.secrets.get("GEMINI_API_KEY")
+        )
+    except Exception:
+        pass
+
+    try:
+        groq_key_exists = groq_key_exists or bool(
+            st.secrets.get("GROQ_API_KEY")
+        )
+    except Exception:
+        pass
+
+    st.write(
+        "Gemini API:",
+        "Подключён" if gemini_key_exists else "Ключ не найден",
+    )
+
+    st.write(
+        "Groq API:",
+        "Подключён" if groq_key_exists else "Ключ не найден",
+    )
+
+    st.divider()
 
     st.info(
         "История проектов, проверок и чатов этой версии "
@@ -844,4 +2718,9 @@ elif page == "settings":
     st.markdown(
         "[Официальный каталог нормативных документов РК]"
         "(https://new-shop.ksm.kz/egfntd/ntdgo/kds/)"
+    )
+
+    st.caption(
+        "PLANWISE AI — учебный архитектурный инструмент. "
+        "Результаты AI-анализа требуют проверки специалистом."
     )
