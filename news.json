@@ -1,0 +1,74 @@
+[
+  {
+    "id": "urban-1",
+    "date": "2026-12-01",
+    "tags": {"kk": "Урбанистика • ҚР", "ru": "Урбанистика • РК", "en": "Urbanism • KZ"},
+    "title": {
+      "kk": "Қоғамдық кеңістіктерді температура ауытқуына бейімдеу",
+      "ru": "Адаптация общественных пространств к перепадам температур",
+      "en": "Adapting Public Spaces to Temperature Swings"
+    },
+    "summary": {
+      "kk": "Абаттандыру жобаларында көлеңкелі перголалар мен желден қорғайтын экрандар жиі қолданылады.",
+      "ru": "В проектах благоустройства всё чаще сочетают теневые перголы, ветрозащитные экраны и проницаемые покрытия.",
+      "en": "Public realm projects increasingly combine shaded pergolas, wind screens and permeable surfaces."
+    },
+    "full_text": {
+      "kk": "Авторлық түсіндірме мәтінін осы жерге жазыңыз.",
+      "ru": "Здесь напишите свой развёрнутый текст новости (авторский пересказ, не копию чужой статьи).",
+      "en": "Write your own expanded text here (an original summary, not a copy of the source)."
+    },
+    "image_url": "https://images.unsplash.com/photo-1517582050041-1b3d8fbd3f5c?w=900",
+    "image_credit": "Фото: Unsplash, замените на своё",
+    "source_name": "Источник: название издания",
+    "source_url": "https://example.com"
+  },
+  {
+    "id": "bim-1",
+    "date": "2026-12-03",
+    "tags": {"kk": "BIM және ЖИ", "ru": "BIM и ИИ", "en": "BIM & AI"},
+    "title": {
+      "kk": "Эскиз кезеңінде жоспарларды нормалармен жедел салыстыру",
+      "ru": "Автоматическая сверка планов с нормами на ранней стадии",
+      "en": "Early Code Checks Before Full BIM Modeling"
+    },
+    "summary": {
+      "kk": "ЖИ-көмекшілер эвакуация мен инсоляция қателерін BIM-ге дейін байқауға көмектеседі.",
+      "ru": "ИИ-ассистенты на этапе эскиза помогают заметить ошибки эвакуации и инсоляции до перехода в BIM.",
+      "en": "AI assistants help spot egress and daylighting issues before detailed BIM work."
+    },
+    "full_text": {
+      "kk": "Авторлық түсіндірме мәтінін осы жерге жазыңыз.",
+      "ru": "Здесь напишите свой развёрнутый текст новости (авторский пересказ).",
+      "en": "Write your own expanded text here (an original summary)."
+    },
+    "image_url": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=900",
+    "image_credit": "Фото: Unsplash, замените на своё",
+    "source_name": "Источник: название издания",
+    "source_url": "https://example.com"
+  },
+  {
+    "id": "modules-1",
+    "date": "2026-12-05",
+    "tags": {"kk": "Материалдар", "ru": "Материалы", "en": "Materials"},
+    "title": {
+      "kk": "Шағын сәулет нысандарындағы модульдік шешімдер",
+      "ru": "Модульные и сборные решения в малых архитектурных формах",
+      "en": "Modular & Prefab Solutions in Small Architecture"
+    },
+    "summary": {
+      "kk": "Зауыттық дәлдік алаңдағы қалдықты азайтып, монтажды жеделдетеді.",
+      "ru": "Заводская точность сокращает отходы на площадке и ускоряет монтаж павильонов и навесов.",
+      "en": "Factory precision cuts site waste and speeds up assembly of pavilions and canopies."
+    },
+    "full_text": {
+      "kk": "Авторлық түсіндірме мәтінін осы жерге жазыңыз.",
+      "ru": "Здесь напишите свой развёрнутый текст новости (авторский пересказ).",
+      "en": "Write your own expanded text here (an original summary)."
+    },
+    "image_url": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=900",
+    "image_credit": "Фото: Unsplash, замените на своё",
+    "source_name": "Источник: название издания",
+    "source_url": "https://example.com"
+  }
+]
