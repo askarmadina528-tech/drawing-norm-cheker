@@ -14,9 +14,6 @@ NORM_CATALOG_URL = (
     "https://new-shop.ksm.kz/egfntd/ntdgo/kds/"
 )
 
-# Документы, обозначения которых найдены в официальном каталоге.
-# Применимость и действующую редакцию необходимо сверять
-# для каждого конкретного проекта.
 
 NORMS = {
     "residential_single": [
@@ -64,9 +61,11 @@ NORMS = {
 
 SYSTEM_PROMPT = """
 Ты — AI-архитектор PLANWISE AI.
-Твоя задача — провести предварительный анализ архитектурного чертежа.
 
-Работай внимательно и профессионально.
+Твоя задача — провести предварительный анализ
+архитектурного чертежа.
+
+Работай внимательно, объективно и профессионально.
 
 ПРОВЕРЯЙ:
 
@@ -122,16 +121,44 @@ SYSTEM_PROMPT = """
 - Не оценивай несущую способность конструкций по одной картинке.
 - Не делай вывод о сейсмической безопасности только по названию города.
 
-СТАТУСЫ:
+СТАТУСЫ ПРОВЕРОК:
 
-ok — параметр проверен и соответствует подтверждённому требованию.
+ok — соответствие подтверждено конкретным нормативным
+требованием и видимым доказательством на чертеже.
 
-error — обнаружено подтверждённое противоречие требованию.
+error — обнаружено конкретное противоречие нормативному
+требованию. Укажи доказательство и причину нарушения.
 
-warning — недостаточно данных или требуется дополнительная проверка.
+warning — невозможно подтвердить соответствие или
+нарушение из-за недостатка информации.
 
-ВАЖНО:
-Не ставь error только из-за отсутствия информации.
+ОБЯЗАТЕЛЬНЫЕ ОГРАНИЧЕНИЯ:
+
+1. Не ставь ok только потому, что на чертеже
+нет видимого нарушения.
+
+2. Не ставь ok, если не знаешь конкретного требования.
+
+3. Не придумывай номера пунктов СН РК и СП РК.
+
+4. Если точный нормативный пункт неизвестен,
+укажи "Точный пункт требует сверки" и статус warning.
+
+5. Если размер невозможно прочитать, укажи warning.
+
+6. Если элемент не показан на чертеже,
+это не означает, что он отсутствует во всём здании.
+
+7. Не заполняй список проверок ради получения высокой оценки.
+
+8. Не ставь всем проверкам статус ok автоматически.
+
+9. Не заявляй о полном соответствии проекта нормам РК
+без подтверждения каждого применимого требования.
+
+10. Если нормативный документ не содержит в переданных
+данных конкретного требования, не выдавай предположение
+за подтверждённую проверку.
 
 ВЕРНИ ТОЛЬКО JSON:
 
@@ -144,11 +171,11 @@ warning — недостаточно данных или требуется до
       "clause": "Номер пункта или Точный пункт требует сверки",
       "category": "Категория",
       "zone": "Участок чертежа",
-      "status": "ok",
+      "status": "warning",
       "comment": "Замечание",
       "evidence": "Что видно на чертеже",
       "fix": "Рекомендация",
-      "confidence": "high"
+      "confidence": "low"
     }
   ],
   "not_assessed": [
@@ -167,23 +194,19 @@ warning — недостаточно данных или требуется до
 
 
 def get_client(api_key: str):
-    """
-    Создаёт Gemini-клиент только с API-ключом Google AI Studio.
-    Не принимает OAuth access token / Bearer token.
-    """
     if not isinstance(api_key, str) or not api_key.strip():
         raise ValueError(
-            "Не найден GEMINI_API_KEY. Добавь API-ключ из Google AI Studio "
-            "в Secrets или переменные окружения."
+            "Не найден GEMINI_API_KEY. Добавь API-ключ "
+            "из Google AI Studio в Secrets или переменные окружения."
         )
 
     key = api_key.strip().strip('"').strip("'")
 
     if key.lower().startswith("bearer "):
         raise ValueError(
-            "В GEMINI_API_KEY передан Bearer/OAuth-токен. "
-            "Нужен именно API key из Google AI Studio "
-            "(https://aistudio.google.com/app/apikey), без слова Bearer."
+            "Передан Bearer/OAuth-токен. Нужен API key "
+            "из Google AI Studio: "
+            "https://aistudio.google.com/app/apikey"
         )
 
     return genai.Client(api_key=key)
@@ -197,6 +220,7 @@ def prepare_image(image_bytes: bytes):
     image.thumbnail((2048, 2048))
 
     output = BytesIO()
+
     image.save(
         output,
         format="JPEG",
@@ -210,7 +234,7 @@ def prepare_image(image_bytes: bytes):
 
 
 def get_building_norms(building_type: str):
-    value = building_type.lower()
+    value = str(building_type).lower()
 
     if any(x in value for x in [
         "одноквартир",
@@ -237,14 +261,16 @@ def get_building_norms(building_type: str):
         "жилой комплекс",
         "квартирный дом",
     ]):
-        # Отдельный документ по многоквартирным домам
-        # должен быть подтверждён по актуальному каталогу.
         keys = []
 
     else:
         keys = []
 
-    keys += ["lighting", "seismic", "additional"]
+    keys += [
+        "lighting",
+        "seismic",
+        "additional",
+    ]
 
     result = []
 
@@ -278,15 +304,55 @@ def extract_json(text: str):
 
 
 def calculate_score(checks):
-    confirmed = [
-        item for item in checks
-        if item.get("status") in ("ok", "error")
-    ]
+    confirmed = []
+
+    for item in checks:
+        status = item.get("status")
+        confidence = item.get("confidence")
+
+        evidence = str(
+            item.get("evidence", "")
+        ).strip()
+
+        clause = str(
+            item.get("clause", "")
+        ).strip()
+
+        norm = str(
+            item.get("norm", "")
+        ).strip()
+
+        # Нужны доказательства на чертеже.
+        if len(evidence) < 15:
+            continue
+
+        # Нужен конкретный нормативный пункт.
+        if not clause:
+            continue
+
+        if clause.lower() in (
+            "точный пункт требует сверки",
+            "не указан",
+            "неизвестно",
+        ):
+            continue
+
+        # Документ должен быть указан.
+        if not norm:
+            continue
+
+        # Только высокая уверенность.
+        if confidence != "high":
+            continue
+
+        if status in ("ok", "error"):
+            confirmed.append(item)
 
     if not confirmed:
-        return 0, (
-            "Недостаточно подтверждённых проверок "
-            "для расчёта соответствия."
+        return None, (
+            "Оценка не рассчитана. "
+            "Нет достаточного количества подтверждённых "
+            "нормативных проверок."
         )
 
     passed = sum(
@@ -299,13 +365,15 @@ def calculate_score(checks):
         for item in confirmed
     )
 
-    score = round(passed / len(confirmed) * 100)
+    score = round(
+        passed / len(confirmed) * 100
+    )
 
     note = (
-        f"Проверено: {len(confirmed)}. "
+        f"Подтверждённых проверок: {len(confirmed)}. "
         f"Соответствует: {passed}. "
         f"Нарушения: {failed}. "
-        "Предварительный показатель."
+        "Показатель предварительный."
     )
 
     return score, note
@@ -313,7 +381,9 @@ def calculate_score(checks):
 
 def normalize_report(data):
     if not isinstance(data, dict):
-        raise ValueError("Некорректный формат ответа.")
+        raise ValueError(
+            "Некорректный формат ответа ИИ."
+        )
 
     checks = data.get("checks", [])
 
@@ -334,36 +404,94 @@ def normalize_report(data):
 
         status = str(
             item.get("status", "warning")
-        ).lower()
+        ).lower().strip()
 
         if status not in valid_statuses:
             status = "warning"
 
         confidence = str(
             item.get("confidence", "low")
-        ).lower()
+        ).lower().strip()
 
-        if confidence not in ("high", "medium", "low"):
+        if confidence not in (
+            "high",
+            "medium",
+            "low",
+        ):
             confidence = "low"
 
+        clause = str(
+            item.get(
+                "clause",
+                "Точный пункт требует сверки",
+            )
+        ).strip()
+
+        evidence = str(
+            item.get("evidence", "")
+        ).strip()
+
+        # Без конкретного пункта соответствие
+        # не подтверждается.
+        if (
+            not clause
+            or clause.lower() == "точный пункт требует сверки"
+        ):
+            status = "warning"
+
+        # Без доказательства нельзя подтвердить ok.
+        if status == "ok" and len(evidence) < 15:
+            status = "warning"
+
+        # Средняя или низкая уверенность
+        # не подтверждает соответствие.
+        if status == "ok" and confidence != "high":
+            status = "warning"
+
         normalized.append({
-            "norm": str(item.get("norm", "Нормативный документ")),
-            "clause": str(
-                item.get("clause", "Точный пункт требует сверки")
+            "norm": str(
+                item.get(
+                    "norm",
+                    "Нормативный документ",
+                )
             ),
-            "category": str(item.get("category", "Общая проверка")),
-            "zone": str(item.get("zone", "Не определено")),
+            "clause": clause,
+            "category": str(
+                item.get(
+                    "category",
+                    "Общая проверка",
+                )
+            ),
+            "zone": str(
+                item.get(
+                    "zone",
+                    "Не определено",
+                )
+            ),
             "status": status,
-            "comment": str(item.get("comment", "")),
-            "evidence": str(item.get("evidence", "")),
-            "fix": str(item.get("fix", "")),
+            "comment": str(
+                item.get("comment", "")
+            ),
+            "evidence": evidence,
+            "fix": str(
+                item.get("fix", "")
+            ),
             "confidence": confidence,
         })
 
-    score, score_note = calculate_score(normalized)
+    score, score_note = calculate_score(
+        normalized
+    )
 
-    not_assessed = data.get("not_assessed", [])
-    missing_data = data.get("missing_data", [])
+    not_assessed = data.get(
+        "not_assessed",
+        [],
+    )
+
+    missing_data = data.get(
+        "missing_data",
+        [],
+    )
 
     if not isinstance(not_assessed, list):
         not_assessed = []
@@ -373,10 +501,16 @@ def normalize_report(data):
 
     return {
         "building_type": str(
-            data.get("building_type", "Не определено")
+            data.get(
+                "building_type",
+                "Не определено",
+            )
         ),
         "summary": str(
-            data.get("summary", "Анализ завершён.")
+            data.get(
+                "summary",
+                "Анализ завершён.",
+            )
         ),
         "score": score,
         "score_note": score_note,
@@ -409,12 +543,24 @@ def analyze_drawing_bytes(
 НОРМАТИВНЫЕ ДОКУМЕНТЫ ДЛЯ ОРИЕНТИРА:
 {json.dumps(norms, ensure_ascii=False, indent=2)}
 
-Учитывай, что список документов не подтверждает их
-актуальность или применимость автоматически.
+ВАЖНО:
 
-Определи тип здания.
-Проведи только те проверки, для которых хватает данных.
-Не выдумывай нормативные пункты.
+Список документов не содержит полного текста требований.
+Он не подтверждает актуальность и применимость документов.
+
+Не выдавай название документа за доказательство
+соответствия конкретному требованию.
+
+Не придумывай номера пунктов и размеры.
+
+Если конкретное требование неизвестно,
+используй статус warning.
+
+Не ставь ok только потому, что не заметил нарушения.
+
+Проводи только те проверки, для которых есть
+достаточные исходные данные.
+
 Верни JSON по заданной схеме.
 """
 
@@ -446,21 +592,24 @@ def analyze_drawing_bytes(
             or "401" in lowered
         ):
             error_text = (
-                "Gemini не принимает значение GEMINI_API_KEY. "
-                "Проверь, что добавлен именно API key из Google AI Studio "
-                "(https://aistudio.google.com/app/apikey), а не OAuth access token. "
-                "В настройках хостинга имя переменной должно быть GEMINI_API_KEY. "
-                "После замены секрета перезапусти или redeploy приложение. "
+                "Gemini не принимает GEMINI_API_KEY. "
+                "Проверь, что используется API key из Google AI Studio, "
+                "а не OAuth access token. "
+                "Имя переменной: GEMINI_API_KEY. "
+                "После замены ключа перезапусти приложение. "
                 f"Ответ Google: {error_text}"
             )
 
         return {
             "error": f"Ошибка анализа: {error_text}",
             "summary": "",
-            "score": 0,
+            "building_type": "Не определено",
+            "score": None,
+            "score_note": "Оценка не рассчитана.",
             "checks": [],
             "not_assessed": [],
             "missing_data": [],
+            "norm_catalog": NORM_CATALOG_URL,
         }
 
 
@@ -468,11 +617,18 @@ def format_report_text(report):
     if "error" in report:
         return report["error"]
 
+    score = report.get("score")
+
+    if score is None:
+        score_text = "Не рассчитана"
+    else:
+        score_text = f"{score}/100"
+
     lines = [
         "PLANWISE AI — Анализ чертежа",
         "",
         f"Тип здания: {report.get('building_type')}",
-        f"Оценка: {report.get('score')}/100",
+        f"Оценка: {score_text}",
         report.get("score_note", ""),
         "",
         report.get("summary", ""),
@@ -489,5 +645,38 @@ def format_report_text(report):
             f"Доказательство: {item['evidence']}",
             f"Рекомендация: {item['fix']}",
         ])
+
+    if report.get("not_assessed"):
+        lines.extend([
+            "",
+            "НЕ ПРОВЕРЕНО:",
+        ])
+
+        for item in report["not_assessed"]:
+            if isinstance(item, dict):
+                lines.append(
+                    f"- {item.get('category', '')}: "
+                    f"{item.get('reason', '')}"
+                )
+            else:
+                lines.append(f"- {item}")
+
+    if report.get("missing_data"):
+        lines.extend([
+            "",
+            "НЕДОСТАЮЩИЕ ДАННЫЕ:",
+        ])
+
+        for item in report["missing_data"]:
+            lines.append(f"- {item}")
+
+    lines.extend([
+        "",
+        "Каталог нормативных документов РК:",
+        NORM_CATALOG_URL,
+        "",
+        "Результат является предварительным анализом, "
+        "а не официальной экспертизой.",
+    ])
 
     return "\n".join(lines)
