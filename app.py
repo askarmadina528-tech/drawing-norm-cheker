@@ -262,6 +262,60 @@ DASH_TEXT = {
 }
 
 
+# Полный перевод статических элементов интерфейса
+UI_TRANSLATIONS = {
+    "kk": {
+        "Создавай и отслеживай архитектурные проекты.": "Сәулеттік жобаларды жаса және бақыла.",
+        "Предварительный AI-анализ архитектурных чертежей.": "Сәулеттік сызбаларды алдын ала AI арқылы талдау.",
+        "AI-помощник по архитектуре, проектированию и строительству.": "Сәулет, жобалау және құрылыс бойынша AI көмекшісі.",
+        "Расчёт количества материалов и стоимости строительства.": "Материалдар көлемі мен құрылыс құнын есептеу.",
+        "Перевод размеров между архитектурными масштабами.": "Сәулеттік масштабтар арасындағы өлшемдерді түрлендіру.",
+        "Статистика твоих проектов и проверок.": "Жобаларың мен тексерулеріңнің статистикасы.",
+        "Настройки PLANWISE AI.": "PLANWISE AI баптаулары.",
+        "Совет:": "Кеңес:", "Проект создан!": "Жоба құрылды!", "Введи название проекта.": "Жоба атауын енгіз.",
+        "Пока нет проектов.": "Әзірге жобалар жоқ.", "Тип:": "Түрі:", "Бюджет:": "Бюджет:", "Удалить": "Жою",
+        "Загруженный чертёж": "Жүктелген сызба", "Сначала загрузи чертёж.": "Алдымен сызбаны жүкте.",
+        "Не найден GEMINI_API_KEY.": "GEMINI_API_KEY табылмады.", "Gemini анализирует чертёж...": "Gemini сызбаны талдап жатыр...",
+        "Не найден GROQ_API_KEY.": "GROQ_API_KEY табылмады.", "AI Architect думает...": "AI Architect ойланып жатыр...",
+        "Примеры вопросов": "Сұрақтар үлгілері", "Параметры помещения": "Бөлме параметрлері",
+        "Площадь пола": "Еден ауданы", "Периметр": "Периметр", "Площадь стен": "Қабырға ауданы",
+        "Ламинат": "Ламинат", "Подложка": "Төсем", "Плинтус": "Еден жиегі", "Шпаклёвка": "Сылақ", "Краска стен": "Қабырға бояуы", "Краска потолка": "Төбе бояуы",
+        "Материал": "Материал", "Количество с запасом": "Қормен есептелген мөлшер", "Цена за единицу": "Бірлік бағасы",
+        "Итоговая стоимость": "Жалпы құны", "В пределах бюджета. Остаток:": "Бюджет шегінде. Қалғаны:", "Превышение бюджета:": "Бюджеттен асып кетті:",
+        "Исходный масштаб 1:N": "Бастапқы масштаб 1:N", "Целевой масштаб 1:M": "Мақсатты масштаб 1:M", "Размер на чертеже": "Сызбадағы өлшем", "Единица измерения": "Өлшем бірлігі",
+        "Реальный размер": "Нақты өлшем", "Новый размер": "Жаңа өлшем", "В сантиметрах": "Сантиметрмен",
+        "Всего проектов": "Жобалардың жалпы саны", "Всего анализов": "Талдаулардың жалпы саны", "Средняя оценка": "Орташа баға", "Результаты проверок": "Тексеру нәтижелері", "Соответствие": "Сәйкестік", "Бюджеты проектов": "Жобалар бюджеті", "Общий бюджет проектов": "Жобалардың жалпы бюджеті",
+        "Информация о приложении": "Қосымша туралы ақпарат", "Версия: 3.0": "Нұсқа: 3.0", "Очистить кэш новостей": "Жаңалықтар кэшін тазалау", "Кэш новостей очищен.": "Жаңалықтар кэші тазартылды.", "AI-сервисы": "AI қызметтері", "Подключён": "Қосылған", "Ключ не найден": "Кілт табылмады",
+        "Предварительное соответствие": "Алдын ала сәйкестік", "Категория:": "Санат:", "Пункт:": "Тармақ:", "Статус:": "Мәртебе:", "Замечание:": "Ескерту:", "Доказательство:": "Дәлел:", "Рекомендация:": "Ұсыныс:", "Не удалось проверить": "Тексеру мүмкін болмады", "Недостающие данные": "Жетіспейтін деректер",
+        "Открыть": "Ашу", "Здание недели": "Апта ғимараты",
+    },
+    "en": {
+        "Создавай и отслеживай архитектурные проекты.": "Create and track architectural projects.",
+        "Предварительный AI-анализ архитектурных чертежей.": "Preliminary AI analysis of architectural drawings.",
+        "AI-помощник по архитектуре, проектированию и строительству.": "AI assistant for architecture, design and construction.",
+        "Расчёт количества материалов и стоимости строительства.": "Calculate material quantities and construction costs.",
+        "Перевод размеров между архитектурными масштабами.": "Convert dimensions between architectural scales.",
+        "Статистика твоих проектов и проверок.": "Statistics for your projects and analyses.",
+        "Настройки PLANWISE AI.": "PLANWISE AI settings.",
+        "Совет:": "Tip:", "Проект создан!": "Project created!", "Введи название проекта.": "Enter a project name.", "Пока нет проектов.": "There are no projects yet.", "Тип:": "Type:", "Бюджет:": "Budget:", "Удалить": "Delete",
+        "Загруженный чертёж": "Uploaded drawing", "Сначала загрузи чертёж.": "Upload a drawing first.",
+        "Не найден GEMINI_API_KEY.": "GEMINI_API_KEY not found.", "Gemini анализирует чертёж...": "Gemini is analyzing the drawing...",
+        "Не найден GROQ_API_KEY.": "GROQ_API_KEY not found.", "AI Architect думает...": "AI Architect is thinking...", "Примеры вопросов": "Example questions",
+        "Параметры помещения": "Room parameters", "Площадь пола": "Floor area", "Периметр": "Perimeter", "Площадь стен": "Wall area",
+        "Ламинат": "Laminate", "Подложка": "Underlay", "Плинтус": "Skirting board", "Шпаклёвка": "Putty", "Краска стен": "Wall paint", "Краска потолка": "Ceiling paint",
+        "Материал": "Material", "Количество с запасом": "Quantity incl. waste", "Цена за единицу": "Unit price", "Итоговая стоимость": "Total cost", "В пределах бюджета. Остаток:": "Within budget. Remaining:", "Превышение бюджета:": "Over budget by:",
+        "Исходный масштаб 1:N": "Original scale 1:N", "Целевой масштаб 1:M": "Target scale 1:M", "Размер на чертеже": "Drawing dimension", "Единица измерения": "Unit of measurement", "Реальный размер": "Actual size", "Новый размер": "New size", "В сантиметрах": "In centimeters",
+        "Всего проектов": "Total projects", "Всего анализов": "Total analyses", "Средняя оценка": "Average score", "Результаты проверок": "Analysis results", "Соответствие": "Compliance", "Бюджеты проектов": "Project budgets", "Общий бюджет проектов": "Total project budget",
+        "Информация о приложении": "Application information", "Версия: 3.0": "Version: 3.0", "Очистить кэш новостей": "Clear news cache", "Кэш новостей очищен.": "News cache cleared.", "AI-сервисы": "AI services", "Подключён": "Connected", "Ключ не найден": "Key not found",
+        "Предварительное соответствие": "Preliminary compliance", "Категория:": "Category:", "Пункт:": "Clause:", "Статус:": "Status:", "Замечание:": "Note:", "Доказательство:": "Evidence:", "Рекомендация:": "Recommendation:", "Не удалось проверить": "Could not be checked", "Недостающие данные": "Missing data", "Открыть": "Open", "Здание недели": "Building of the week",
+    },
+}
+
+def tx(text):
+    """Перевод статической подписи интерфейса на выбранный язык."""
+    return UI_TRANSLATIONS.get(lang, {}).get(text, text)
+
+
 NEWS_CATEGORIES = {
     "ru": [
         "Все темы",
@@ -1364,6 +1418,63 @@ def render_news_card(article, index):
         add_news_to_chat(article)
 
 
+
+# Дополнительные подписи интерфейса
+UI_TRANSLATIONS["kk"].update({
+"указывай название, тип объекта и планируемый бюджет. Так тебе будет проще сравнивать проекты и следить за затратами.": "Жобаның атауын, түрін және жоспарланған бюджетін көрсет. Осылайша жобаларды салыстырып, шығындарды бақылау оңай болады.",
+"Как получить более точный результат:": "Дәлірек нәтиже алу жолы:",
+"загружай чертёж хорошего качества. Укажи этажность, назначение помещений, размеры и дополнительные требования к проекту.": "Сапалы сызбаны жүкте. Қабат санын, бөлмелердің мақсатын, өлшемдерін және жобаға қойылатын қосымша талаптарды көрсет.",
+"Введи размеры помещения, площадь проёмов и цены материалов. Смета рассчитает ориентировочную стоимость отделки. Цены в таблице редактируются.": "Бөлменің өлшемдерін, ойықтардың ауданын және материалдардың бағасын енгіз. Смета әрлеудің шамамен құнын есептейді. Кестедегі бағаларды өзгертуге болады.",
+"Выбери исходный и целевой масштабы. Введи размер с чертежа. Система рассчитает реальный размер и его значение в новом масштабе.": "Бастапқы және мақсатты масштабтарды таңда. Сызбадағы өлшемді енгіз. Жүйе нақты өлшемді және оның жаңа масштабтағы мәнін есептейді.",
+"Как получить более точный результат:": "Дәлірек нәтиже алу жолы:",
+"Жилой дом":"Тұрғын үй", "Многоквартирный дом":"Көппәтерлі үй", "Общественное здание":"Қоғамдық ғимарат", "Выставочный павильон":"Көрме павильоны", "Другое":"Басқа", "Одноквартирный жилой дом":"Бір пәтерлі тұрғын үй", "Многоквартирный жилой дом":"Көппәтерлі тұрғын үй", "Школа":"Мектеп", "Офис":"Кеңсе",
+"Этажность, площадь, назначение, размеры, особенности планировки...": "Қабат саны, ауданы, мақсаты, өлшемдері, жоспарлау ерекшеліктері...",
+"Другой город": "Басқа қала", "Ошибка анализа:": "Талдау қатесі:", "Ошибка:": "Қате:",
+"Последний результат совпадает с предыдущим.": "Соңғы нәтиже алдыңғысымен бірдей.",
+"Лучший результат:": "Ең жақсы нәтиже:", "Здесь появится статистика после создания проектов и выполнения анализа чертежей.": "Жобалар жасалып, сызбалар талданғаннан кейін статистика осында көрсетіледі.",
+"Ориентировочный расчёт выбранных материалов. Он не включает стоимость всех строительных работ, конструкций, инженерных систем и оборудования.": "Таңдалған материалдардың шамамен есебі. Оған барлық құрылыс жұмыстарының, конструкциялардың, инженерлік жүйелер мен жабдықтардың құны кірмейді.",
+"Новости загружаются из RSS-лент издательств. Заголовки и описания принадлежат их авторам.": "Жаңалықтар басылымдардың RSS арналарынан жүктеледі. Тақырыптар мен сипаттамалардың авторлық құқығы олардың иелеріне тиесілі.",
+"История проектов, проверок и чатов этой версии хранится в текущей сессии. Для постоянного хранения нужно подключить базу данных.": "Бұл нұсқада жобалар, тексерулер және чаттар тарихы ағымдағы сессияда сақталады. Тұрақты сақтау үшін дерекқорды қосу қажет.",
+"Результаты AI-анализа требуют проверки специалистом.": "AI талдауының нәтижелерін маман тексеруі қажет.",
+"учебный архитектурный инструмент. Результаты AI-анализа требуют проверки специалистом.": "оқу мақсатындағы сәулет құралы. AI талдауының нәтижелерін маман тексеруі қажет.",
+"Gemini API:": "Gemini API:", "Groq API:": "Groq API:",
+"Gemini API:": "Gemini API", "Groq API:": "Groq",
+"Этажность, площадь, назначение, размеры, особенности планировки...": "Қабат саны, ауданы, мақсаты, өлшемдері, жоспарлау ерекшеліктері...",
+"Другой город": "Басқа қала", "Ориентировочный расчёт выбранных материалов.": "Таңдалған материалдардың шамамен есебі.",
+"Он не включает стоимость всех строительных работ, конструкций, инженерных систем и оборудования.": "Оған барлық құрылыс жұмыстарының, конструкциялардың, инженерлік жүйелер мен жабдықтардың құны кірмейді.",
+"Версия: 3.0": "Нұсқа: 3.0", "AI Drawing Analysis: Gemini": "AI сызба талдауы: Gemini", "AI Architect: Groq": "AI Architect: Groq", "Architecture News: RSS": "Сәулет жаңалықтары: RSS",
+"Gemini анализирует чертёж...": "Gemini сызбаны талдап жатыр...", "Тип здания:": "Ғимарат түрі:", "Город:": "Қала:",
+"Остаток:": "Қалғаны:", "Последний результат выше предыдущего на": "Соңғы нәтиже алдыңғысынан жоғары:", "Последний результат ниже предыдущего на": "Соңғы нәтиже алдыңғысынан төмен:",
+"Сначала загрузи чертёж.": "Алдымен сызбаны жүкте.", "Открой проект": "Жобаны аш",
+})
+UI_TRANSLATIONS["en"].update({
+"указывай название, тип объекта и планируемый бюджет. Так тебе будет проще сравнивать проекты и следить за затратами.": "Enter the project name, type and planned budget to compare projects and track expenses more easily.",
+"Как получить более точный результат:": "How to get a more accurate result:",
+"загружай чертёж хорошего качества. Укажи этажность, назначение помещений, размеры и дополнительные требования к проекту.": "Upload a high-quality drawing. Specify the number of floors, room purposes, dimensions and any additional project requirements.",
+"Введи размеры помещения, площадь проёмов и цены материалов. Смета рассчитает ориентировочную стоимость отделки. Цены в таблице редактируются.": "Enter the room dimensions, opening area and material prices. The estimate calculates an approximate finishing cost. Prices in the table are editable.",
+"Выбери исходный и целевой масштабы. Введи размер с чертежа. Система рассчитает реальный размер и его значение в новом масштабе.": "Choose the source and target scales, then enter the drawing dimension. The system calculates the real size and its value at the new scale.",
+"Жилой дом":"Single-family house", "Многоквартирный дом":"Apartment building", "Общественное здание":"Public building", "Выставочный павильон":"Exhibition pavilion", "Другое":"Other", "Одноквартирный жилой дом":"Single-family house", "Многоквартирный жилой дом":"Apartment building", "Школа":"School", "Офис":"Office",
+"Этажность, площадь, назначение, размеры, особенности планировки...": "Number of floors, area, purpose, dimensions, layout details...",
+"Другой город": "Other city", "Ошибка анализа:": "Analysis error:", "Ошибка:": "Error:",
+"Последний результат совпадает с предыдущим.": "The latest result matches the previous one.",
+"Лучший результат:": "Best result:", "Здесь появится статистика после создания проектов и выполнения анализа чертежей.": "Statistics will appear here after you create projects and analyze drawings.",
+"Ориентировочный расчёт выбранных материалов. Он не включает стоимость всех строительных работ, конструкций, инженерных систем и оборудования.": "Approximate estimate for the selected materials. It excludes all construction work, structures, engineering systems and equipment.",
+"Новости загружаются из RSS-лент издательств. Заголовки и описания принадлежат их авторам.": "News is loaded from publishers' RSS feeds. Headlines and descriptions belong to their respective authors.",
+"История проектов, проверок и чатов этой версии хранится в текущей сессии. Для постоянного хранения нужно подключить базу данных.": "In this version, project, analysis and chat history is stored in the current session. Connect a database for persistent storage.",
+"Результаты AI-анализа требуют проверки специалистом.": "AI analysis results should be reviewed by a specialist.",
+"учебный архитектурный инструмент. Результаты AI-анализа требуют проверки специалистом.": "an educational architecture tool. AI analysis results should be reviewed by a specialist.",
+"Gemini API:": "Gemini API:", "Groq API:": "Groq API:",
+"Gemini API:": "Gemini API", "Groq API:": "Groq API",
+"Этажность, площадь, назначение, размеры, особенности планировки...": "Floors, area, purpose, dimensions, layout details...",
+"Другой город": "Other city", "Ориентировочный расчёт выбранных материалов.": "Approximate estimate for selected materials.",
+"Он не включает стоимость всех строительных работ, конструкций, инженерных систем и оборудования.": "It excludes all construction work, structures, engineering systems and equipment.",
+"Версия: 3.0": "Version: 3.0", "AI Drawing Analysis: Gemini": "AI Drawing Analysis: Gemini", "AI Architect: Groq": "AI Architect: Groq", "Architecture News: RSS": "Architecture News: RSS",
+"Gemini анализирует чертёж...": "Gemini is analyzing the drawing...", "Тип здания:": "Building type:", "Город:": "City:",
+"Остаток:": "Remaining:", "Последний результат выше предыдущего на": "The latest result is higher than the previous one by", "Последний результат ниже предыдущего на": "The latest result is lower than the previous one by",
+"Сначала загрузи чертёж.": "Upload a drawing first.", "Открой проект": "Open project",
+})
+
+
 # ============================================================
 # 9. DASHBOARD
 # ============================================================
@@ -1682,16 +1793,14 @@ elif page == "projects":
 
     section_title(
         tr["projects"],
-        "Создавай и отслеживай архитектурные проекты.",
+        tx("Создавай и отслеживай архитектурные проекты."),
     )
 
     st.markdown(
-        """
+        f"""
         <div class="info-panel">
             <p>
-                <b>Совет:</b> указывай название, тип объекта и планируемый
-                бюджет. Так тебе будет проще сравнивать проекты и следить
-                за затратами.
+                <b>{tx("Совет:")}</b> {tx("указывай название, тип объекта и планируемый бюджет. Так тебе будет проще сравнивать проекты и следить за затратами.")}
             </p>
         </div>
         """,
@@ -1703,13 +1812,10 @@ elif page == "projects":
 
         project_type = st.selectbox(
             tr["project_type"],
-            [
-                "Жилой дом",
-                "Многоквартирный дом",
-                "Общественное здание",
-                "Выставочный павильон",
-                "Другое",
-            ],
+            [tx(x) for x in [
+                "Жилой дом", "Многоквартирный дом", "Общественное здание",
+                "Выставочный павильон", "Другое",
+            ]],
         )
 
         budget = st.number_input(
@@ -1731,23 +1837,23 @@ elif page == "projects":
 
             st.session_state.total_budget += budget
 
-            st.success("Проект создан!")
+            st.success(tx("Проект создан!"))
             st.rerun()
         else:
-            st.warning("Введи название проекта.")
+            st.warning(tx("Введи название проекта."))
 
     st.divider()
 
     if not st.session_state.projects:
-        st.info("Пока нет проектов.")
+        st.info(tx("Пока нет проектов."))
     else:
         for i, project in enumerate(st.session_state.projects):
             with st.expander(project["name"]):
-                st.write("Тип:", project["type"])
-                st.write("Бюджет:", format_money(project["budget"]))
+                st.write(tx("Тип:"), project["type"])
+                st.write(tx("Бюджет:"), format_money(project["budget"]))
 
                 if st.button(
-                    "Удалить",
+                    tx("Удалить"),
                     key=f"delete_project_{i}",
                 ):
                     st.session_state.total_budget -= project["budget"]
@@ -1763,17 +1869,14 @@ elif page == "analysis":
 
     section_title(
         tr["analysis"],
-        "Предварительный AI-анализ архитектурных чертежей.",
+        tx("Предварительный AI-анализ архитектурных чертежей."),
     )
 
     st.markdown(
-        """
+        f"""
         <div class="info-panel">
             <p>
-                <b>Как получить более точный результат:</b>
-                загружай чертёж хорошего качества. Укажи этажность,
-                назначение помещений, размеры и дополнительные
-                требования к проекту.
+                <b>{tx("Как получить более точный результат:")}</b> {tx("загружай чертёж хорошего качества. Укажи этажность, назначение помещений, размеры и дополнительные требования к проекту.")}
             </p>
         </div>
         """,
@@ -1788,21 +1891,16 @@ elif page == "analysis":
     if uploaded:
         st.image(
             uploaded,
-            caption="Загруженный чертёж",
+            caption=tx("Загруженный чертёж"),
             use_container_width=True,
         )
 
     building_type = st.selectbox(
         tr["building"],
-        [
-            "Одноквартирный жилой дом",
-            "Многоквартирный жилой дом",
-            "Общественное здание",
-            "Выставочный павильон",
-            "Школа",
-            "Офис",
-            "Другое",
-        ],
+        [tx(x) for x in [
+            "Одноквартирный жилой дом", "Многоквартирный жилой дом",
+            "Общественное здание", "Выставочный павильон", "Школа", "Офис", "Другое",
+        ]],
     )
 
     city = st.selectbox(
@@ -1830,7 +1928,7 @@ elif page == "analysis":
 
     if st.button(tr["analyze"], type="primary"):
         if uploaded is None:
-            st.warning("Сначала загрузи чертёж.")
+            st.warning(tx("Сначала загрузи чертёж."))
         else:
             key = os.getenv("GEMINI_API_KEY")
 
@@ -1840,7 +1938,7 @@ elif page == "analysis":
                 pass
 
             if not key:
-                st.error("Не найден GEMINI_API_KEY.")
+                st.error(tx("Не найден GEMINI_API_KEY."))
             else:
                 full_notes = (
                     f"Тип здания: {building_type}. "
@@ -1850,7 +1948,7 @@ elif page == "analysis":
                 )
 
                 try:
-                    with st.spinner("Gemini анализирует чертёж..."):
+                    with st.spinner(tx("Gemini анализирует чертёж...")):
                         report = analyze_drawing_bytes(
                             uploaded.getvalue(),
                             api_key=key,
@@ -1881,11 +1979,11 @@ elif page == "assistant":
 
     section_title(
         tr["assistant"],
-        "AI-помощник по архитектуре, проектированию и строительству.",
+        tx("AI-помощник по архитектуре, проектированию и строительству."),
     )
 
     st.markdown(
-        """
+        f"""
         <div class="info-panel">
             <p>
                 <b>AI Architect</b> поможет разобраться с планировкой,
@@ -1932,7 +2030,7 @@ elif page == "assistant":
         key = get_groq_key()
 
         if not key:
-            st.error("Не найден GROQ_API_KEY.")
+            st.error(tx("Не найден GROQ_API_KEY."))
         else:
             st.session_state.chat.append({
                 "role": "user",
@@ -1943,7 +2041,7 @@ elif page == "assistant":
                 st.markdown(prompt)
 
             with st.chat_message("assistant"):
-                with st.spinner("AI Architect думает..."):
+                with st.spinner(tx("AI Architect думает...")):
                     try:
                         answer = ask_model(
                             st.session_state.chat[-20:],
@@ -1968,16 +2066,14 @@ elif page == "budget":
 
     section_title(
         tr["budget"],
-        "Расчёт количества материалов и стоимости строительства.",
+        tx("Расчёт количества материалов и стоимости строительства."),
     )
 
     st.markdown(
-        """
+        f"""
         <div class="info-panel">
             <p>
-                Введи размеры помещения, площадь проёмов и цены материалов.
-                Смета рассчитает ориентировочную стоимость отделки.
-                Цены в таблице редактируются.
+                {tx("Введи размеры помещения, площадь проёмов и цены материалов. Смета рассчитает ориентировочную стоимость отделки. Цены в таблице редактируются.")}
             </p>
         </div>
         """,
@@ -2037,13 +2133,13 @@ elif page == "budget":
     walls = max(0, perimeter * height - openings)
     factor = 1 + waste / 100
 
-    st.subheader("Параметры помещения")
+    st.subheader(tx("Параметры помещения"))
 
     a, b, c = st.columns(3)
 
-    a.metric("Площадь пола", f"{floor:.2f} м²")
-    b.metric("Периметр", f"{perimeter:.2f} м")
-    c.metric("Площадь стен", f"{walls:.2f} м²")
+    a.metric(tx("Площадь пола"), f"{floor:.2f} м²")
+    b.metric(tx("Периметр"), f"{perimeter:.2f} м")
+    c.metric(tx("Площадь стен"), f"{walls:.2f} м²")
 
     prices = {
         "Ламинат": (floor, 6500),
@@ -2058,9 +2154,9 @@ elif page == "budget":
 
     for name, (quantity, price) in prices.items():
         rows.append({
-            "Материал": name,
-            "Количество с запасом": round(quantity * factor, 2),
-            "Цена за единицу": price,
+            tx("Материал"): tx(name),
+            tx("Количество с запасом"): round(quantity * factor, 2),
+            tx("Цена за единицу"): price,
         })
 
     df = pd.DataFrame(rows)
@@ -2070,18 +2166,18 @@ elif page == "budget":
         use_container_width=True,
         hide_index=True,
         disabled=[
-            "Материал",
-            "Количество с запасом",
+            tx("Материал"),
+            tx("Количество с запасом"),
         ],
     )
 
     total = sum(
-        row["Количество с запасом"] * row["Цена за единицу"]
+        row[tx("Количество с запасом")] * row[tx("Цена за единицу")]
         for _, row in edited.iterrows()
     )
 
     st.metric(
-        "Итоговая стоимость",
+        tx("Итоговая стоимость"),
         format_money(total),
     )
 
@@ -2111,16 +2207,14 @@ elif page == "scale":
 
     section_title(
         tr["scale"],
-        "Перевод размеров между архитектурными масштабами.",
+        tx("Перевод размеров между архитектурными масштабами."),
     )
 
     st.markdown(
-        """
+        f"""
         <div class="info-panel">
             <p>
-                Выбери исходный и целевой масштабы. Введи размер с чертежа.
-                Система рассчитает реальный размер и его значение
-                в новом масштабе.
+                {tx("Выбери исходный и целевой масштабы. Введи размер с чертежа. Система рассчитает реальный размер и его значение в новом масштабе.")}
             </p>
         </div>
         """,
@@ -2133,26 +2227,26 @@ elif page == "scale":
 
     with c1:
         n_from = st.selectbox(
-            "Исходный масштаб 1:N",
+            tx("Исходный масштаб 1:N"),
             scales,
             index=scales.index(50),
         )
 
     with c2:
         n_to = st.selectbox(
-            "Целевой масштаб 1:M",
+            tx("Целевой масштаб 1:M"),
             scales,
             index=scales.index(100),
         )
 
     value = st.number_input(
-        "Размер на чертеже",
+        tx("Размер на чертеже"),
         min_value=0.0,
         value=120.0,
     )
 
     unit = st.selectbox(
-        "Единица измерения",
+        tx("Единица измерения"),
         ["мм", "см"],
     )
 
@@ -2164,22 +2258,22 @@ elif page == "scale":
     c1, c2, c3 = st.columns(3)
 
     c1.metric(
-        "Реальный размер",
+        tx("Реальный размер"),
         f"{real_mm / 1000:.3f} м",
     )
 
     c2.metric(
-        "Новый размер",
+        tx("Новый размер"),
         f"{result_mm:.2f} мм",
     )
 
     c3.metric(
-        "В сантиметрах",
+        tx("В сантиметрах"),
         f"{result_mm / 10:.2f} см",
     )
 
     st.markdown(
-        """
+        f"""
         <div class="info-panel">
             <p>
                 <b>Формула:</b><br>
@@ -2202,18 +2296,18 @@ elif page == "analytics":
 
     section_title(
         tr["analytics"],
-        "Статистика твоих проектов и проверок.",
+        tx("Статистика твоих проектов и проверок."),
     )
 
     c1, c2, c3 = st.columns(3)
 
     c1.metric(
-        "Всего проектов",
+        tx("Всего проектов"),
         len(st.session_state.projects),
     )
 
     c2.metric(
-        "Всего анализов",
+        tx("Всего анализов"),
         len(st.session_state.reports),
     )
 
@@ -2229,16 +2323,16 @@ elif page == "analytics":
     average = sum(scores) / len(scores) if scores else 0
 
     c3.metric(
-        "Средняя оценка",
+        tx("Средняя оценка"),
         f"{average:.1f}/100",
     )
 
     if scores:
-        st.subheader("Результаты проверок")
+        st.subheader(tx("Результаты проверок"))
 
         chart = pd.DataFrame({
-            "Проверка": list(range(1, len(scores) + 1)),
-            "Соответствие": scores,
+            tx("Проверка"): list(range(1, len(scores) + 1)),
+            tx("Соответствие"): scores,
         }).set_index("Проверка")
 
         st.line_chart(chart)
@@ -2258,14 +2352,14 @@ elif page == "analytics":
                     f"Последний результат ниже предыдущего на {abs(change):.1f} балла."
                 )
             else:
-                st.info("Последний результат совпадает с предыдущим.")
+                st.info(tx("Последний результат совпадает с предыдущим."))
 
         st.caption(
-            f"Лучший результат: {best_score:.1f}/100"
+            f"{tx('Лучший результат:')} {best_score:.1f}/100"
         )
 
     if st.session_state.projects:
-        st.subheader("Бюджеты проектов")
+        st.subheader(tx("Бюджеты проектов"))
 
         project_df = pd.DataFrame(
             st.session_state.projects
@@ -2276,7 +2370,7 @@ elif page == "analytics":
         )
 
         st.metric(
-            "Общий бюджет проектов",
+            tx("Общий бюджет проектов"),
             format_money(
                 sum(
                     project["budget"]
@@ -2300,22 +2394,22 @@ elif page == "settings":
 
     section_title(
         tr["settings"],
-        "Настройки PLANWISE AI.",
+        tx("Настройки PLANWISE AI."),
     )
 
-    st.subheader("Информация о приложении")
+    st.subheader(tx("Информация о приложении"))
 
-    st.write("Версия: 3.0")
-    st.write("AI Drawing Analysis: Gemini")
-    st.write("AI Architect: Groq")
-    st.write("Architecture News: RSS")
+    st.write(tx("Версия: 3.0"))
+    st.write(tx("AI Drawing Analysis: Gemini"))
+    st.write(tx("AI Architect: Groq"))
+    st.write(tx("Architecture News: RSS"))
 
     st.divider()
 
     st.subheader(dt["sources"])
 
     st.markdown(
-        """
+        f"""
         - [Dezeen Architecture](https://www.dezeen.com/architecture/)
         - [ArchDaily](https://www.archdaily.com/)
         - [The Architect's Newspaper](https://www.archpaper.com/)
@@ -2327,14 +2421,14 @@ elif page == "settings":
         "Заголовки и описания принадлежат их авторам."
     )
 
-    if st.button("Очистить кэш новостей"):
+    if st.button(tx("Очистить кэш новостей")):
         load_architecture_news.clear()
-        st.success("Кэш новостей очищен.")
+        st.success(tx("Кэш новостей очищен."))
         st.rerun()
 
     st.divider()
 
-    st.subheader("AI-сервисы")
+    st.subheader(tx("AI-сервисы"))
 
     gemini_key_exists = bool(os.getenv("GEMINI_API_KEY"))
     groq_key_exists = bool(os.getenv("GROQ_API_KEY"))
@@ -2354,13 +2448,13 @@ elif page == "settings":
         pass
 
     st.write(
-        "Gemini API:",
-        "Подключён" if gemini_key_exists else "Ключ не найден",
+        tx("Gemini API:"),
+        tx("Подключён") if gemini_key_exists else tx("Ключ не найден"),
     )
 
     st.write(
-        "Groq API:",
-        "Подключён" if groq_key_exists else "Ключ не найден",
+        tx("Groq API:"),
+        tx("Подключён") if groq_key_exists else tx("Ключ не найден"),
     )
 
     st.divider()
@@ -2377,6 +2471,5 @@ elif page == "settings":
     )
 
     st.caption(
-        "PLANWISE AI — учебный архитектурный инструмент. "
-        "Результаты AI-анализа требуют проверки специалистом."
+        "PLANWISE AI — " + tx("учебный архитектурный инструмент. Результаты AI-анализа требуют проверки специалистом.")
     )
