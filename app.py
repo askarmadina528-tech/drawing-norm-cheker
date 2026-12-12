@@ -537,6 +537,11 @@ def resolve_image(src: str | None) -> str | None:
     return str(local) if local.exists() else None
 
 
+def pick(field: dict) -> str:
+    """Берём текст на выбранном языке, а если его нет, то на русском или английском."""
+    return field.get(st.session_state.lang) or field.get("ru") or field.get("en") or ""
+
+
 def get_api_key() -> str | None:
     key = os.getenv("GEMINI_API_KEY")
     if key:
@@ -597,7 +602,7 @@ def build_design_triad(zone: str, question: str, lang: str) -> dict[str, str]:
                 ),
                 "limits": (
                     "Терезе алдына үстел қою радиатор конвекциясын немесе терезені толық ашуды шектеуі мүмкін; "
-                    "экранға тікелей түсетін күн сәулesi мен шағылысуды ескеру керек."
+                    "экранға тікелей түсетін күн сәулесі мен шағылысуды ескеру керек."
                 ),
             }
         return {
@@ -814,19 +819,17 @@ if page == "home":
     st.divider()
     st.subheader(tr["news_title"])
 
-    all_news = load_news()
-
     def matches(item: dict) -> bool:
         if not query:
             return True
         haystack = " ".join([
-            item["tags"].get(lang, ""),
-            item["title"].get(lang, ""),
-            item["summary"].get(lang, ""),
+            pick(item.get("tags", {})),
+            pick(item.get("title", {})),
+            pick(item.get("summary", {})),
         ]).lower()
         return query in haystack
 
-    filtered_news = [item for item in all_news if matches(item)]
+    filtered_news = [item for item in load_news() if matches(item)]
 
     if not filtered_news:
         st.info(tr["no_search_match"])
@@ -838,16 +841,12 @@ if page == "home":
                     image_path = resolve_image(item.get("image_url"))
                     if image_path:
                         st.image(image_path, use_container_width=True)
-                    if item.get("image_credit"):
-                        st.caption(item["image_credit"])
-                    st.caption(f'{item["tags"].get(lang, "")} • {item["date"]}')
-                    st.markdown(f'**{item["title"].get(lang, "")}**')
-                    st.write(item["summary"].get(lang, ""))
+                    st.caption(f'{pick(item.get("tags", {}))} • {item.get("date", "")}')
+                    st.markdown(f'**{pick(item.get("title", {}))}**')
+                    st.write(pick(item.get("summary", {})))
 
                     with st.expander(tr["read_more"]):
-                        st.write(item["full_text"].get(lang, ""))
-                        if image_path:
-                            st.image(image_path, use_container_width=True)
+                        st.write(pick(item.get("full_text", {})))
                         if item.get("source_url"):
                             st.markdown(
                                 f'[{item.get("source_name", "Источник")}]({item["source_url"]})'
