@@ -1,74 +1,64 @@
-[
-  {
-    "id": "urban-1",
-    "date": "2026-12-01",
-    "tags": {"kk": "Урбанистика • ҚР", "ru": "Урбанистика • РК", "en": "Urbanism • KZ"},
-    "title": {
-      "kk": "Қоғамдық кеңістіктерді температура ауытқуына бейімдеу",
-      "ru": "Адаптация общественных пространств к перепадам температур",
-      "en": "Adapting Public Spaces to Temperature Swings"
-    },
-    "summary": {
-      "kk": "Абаттандыру жобаларында көлеңкелі перголалар мен желден қорғайтын экрандар жиі қолданылады.",
-      "ru": "В проектах благоустройства всё чаще сочетают теневые перголы, ветрозащитные экраны и проницаемые покрытия.",
-      "en": "Public realm projects increasingly combine shaded pergolas, wind screens and permeable surfaces."
-    },
-    "full_text": {
-      "kk": "Авторлық түсіндірме мәтінін осы жерге жазыңыз.",
-      "ru": "Здесь напишите свой развёрнутый текст новости (авторский пересказ, не копию чужой статьи).",
-      "en": "Write your own expanded text here (an original summary, not a copy of the source)."
-    },
-    "image_url": "https://images.unsplash.com/photo-1517582050041-1b3d8fbd3f5c?w=900",
-    "image_credit": "Фото: Unsplash, замените на своё",
-    "source_name": "Источник: название издания",
-    "source_url": "https://example.com"
-  },
-  {
-    "id": "bim-1",
-    "date": "2026-12-03",
-    "tags": {"kk": "BIM және ЖИ", "ru": "BIM и ИИ", "en": "BIM & AI"},
-    "title": {
-      "kk": "Эскиз кезеңінде жоспарларды нормалармен жедел салыстыру",
-      "ru": "Автоматическая сверка планов с нормами на ранней стадии",
-      "en": "Early Code Checks Before Full BIM Modeling"
-    },
-    "summary": {
-      "kk": "ЖИ-көмекшілер эвакуация мен инсоляция қателерін BIM-ге дейін байқауға көмектеседі.",
-      "ru": "ИИ-ассистенты на этапе эскиза помогают заметить ошибки эвакуации и инсоляции до перехода в BIM.",
-      "en": "AI assistants help spot egress and daylighting issues before detailed BIM work."
-    },
-    "full_text": {
-      "kk": "Авторлық түсіндірме мәтінін осы жерге жазыңыз.",
-      "ru": "Здесь напишите свой развёрнутый текст новости (авторский пересказ).",
-      "en": "Write your own expanded text here (an original summary)."
-    },
-    "image_url": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=900",
-    "image_credit": "Фото: Unsplash, замените на своё",
-    "source_name": "Источник: название издания",
-    "source_url": "https://example.com"
-  },
-  {
-    "id": "modules-1",
-    "date": "2026-12-05",
-    "tags": {"kk": "Материалдар", "ru": "Материалы", "en": "Materials"},
-    "title": {
-      "kk": "Шағын сәулет нысандарындағы модульдік шешімдер",
-      "ru": "Модульные и сборные решения в малых архитектурных формах",
-      "en": "Modular & Prefab Solutions in Small Architecture"
-    },
-    "summary": {
-      "kk": "Зауыттық дәлдік алаңдағы қалдықты азайтып, монтажды жеделдетеді.",
-      "ru": "Заводская точность сокращает отходы на площадке и ускоряет монтаж павильонов и навесов.",
-      "en": "Factory precision cuts site waste and speeds up assembly of pavilions and canopies."
-    },
-    "full_text": {
-      "kk": "Авторлық түсіндірме мәтінін осы жерге жазыңыз.",
-      "ru": "Здесь напишите свой развёрнутый текст новости (авторский пересказ).",
-      "en": "Write your own expanded text here (an original summary)."
-    },
-    "image_url": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=900",
-    "image_credit": "Фото: Unsplash, замените на своё",
-    "source_name": "Источник: название издания",
-    "source_url": "https://example.com"
-  }
-]
+if page == "home":
+    st.markdown(
+        f"""
+        <div class="flaticon-hero">
+            <div class="flaticon-badge">{tr["hero_pill"]}</div>
+            <div class="flaticon-title">{tr["hero_title_before"]}<span>{tr["hero_title_accent"]}</span></div>
+            <p class="flaticon-sub">{tr["hero_desc"]}</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    _, search_col, _ = st.columns([1, 2.4, 1])
+    with search_col:
+        query = st.text_input(
+            tr["search_label"],
+            placeholder=tr["search_ph"],
+            label_visibility="collapsed",
+        ).strip().lower()
+
+        pills_html = "".join(
+            f'<span class="tag-pill">{tag}</span>' for tag in tr["popular_tags"]
+        )
+        st.markdown(f'<div class="tag-row">{pills_html}</div>', unsafe_allow_html=True)
+
+    st.divider()
+    st.subheader(tr["news_title"])
+
+    def pick(field: dict) -> str:
+        """Берём текст на выбранном языке, а если его нет, то на русском или английском."""
+        return field.get(lang) or field.get("ru") or field.get("en") or ""
+
+    def matches(item: dict) -> bool:
+        if not query:
+            return True
+        haystack = " ".join([
+            pick(item.get("tags", {})),
+            pick(item.get("title", {})),
+            pick(item.get("summary", {})),
+        ]).lower()
+        return query in haystack
+
+    filtered_news = [item for item in load_news() if matches(item)]
+
+    if not filtered_news:
+        st.info(tr["no_search_match"])
+    else:
+        cols = st.columns(3)
+        for idx, item in enumerate(filtered_news):
+            with cols[idx % 3]:
+                with st.container(border=True):
+                    image_path = resolve_image(item.get("image_url"))
+                    if image_path:
+                        st.image(image_path, use_container_width=True)
+                    st.caption(f'{pick(item.get("tags", {}))} • {item.get("date", "")}')
+                    st.markdown(f'**{pick(item.get("title", {}))}**')
+                    st.write(pick(item.get("summary", {})))
+
+                    with st.expander(tr["read_more"]):
+                        st.write(pick(item.get("full_text", {})))
+                        if item.get("source_url"):
+                            st.markdown(
+                                f'[{item.get("source_name", "Источник")}]({item["source_url"]})'
+                            )
