@@ -1,9 +1,12 @@
-import io
+import json
 import os
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
-from PIL import Image, ImageDraw
 from analyzer import analyze_drawing_bytes
+
+BASE_DIR = Path(__file__).parent
 
 st.set_page_config(
     page_title="Planwise.ai",
@@ -111,29 +114,7 @@ TEXTS = {
         "popular_tags": ["Урбанистика", "BIM & ЖИ", "Модульдер", "ҚР нормалары", "Масштаб"],
         "news_title": "Таңдалған сәулет жаңалықтары мен карточкалары",
         "no_search_match": "Іздеу сұранысы бойынша жаңалық табылмады — басқа сөз жазып көріңіз.",
-        "news": [
-            (
-                "urban",
-                "Урбанистика • ҚР",
-                "Желтоқсан 2026",
-                "Қоғамдық кеңістіктерді температура ауытқуына бейімдеу",
-                "Қазақстандағы абаттандыру жобаларында көлеңкелі перголалар, желден қорғайтын экрандар және еріген суды бұратын жабындар жиі қолданылады.",
-            ),
-            (
-                "bim",
-                "BIM және ЖИ",
-                "Желтоқсан 2026",
-                "Эскиз кезеңінде жоспарларды нормалармен жедел салыстыру",
-                "ЖИ-көмекшілер эвакуация, инсоляция және сейсмикалық үйлесім қателерін BIM-ге бергенге дейін ертерек байқауға көмектеседі.",
-            ),
-            (
-                "modules",
-                "Материалдар",
-                "Желтоқсан 2026",
-                "Шағын сәулет нысандарындағы модульдік шешімдер",
-                "Құрастырмалы элементтер мен зауыттық дәлдік алаңдағы қалдықты азайтып, павильондар мен шатырларды монтаждауды жеделдетеді.",
-            ),
-        ],
+        "read_more": "Толығырақ оқу",
         "checker_title": "Сызбаны ҚР нормалары бойынша тексеру",
         "checker_desc": "Жоспар немесе сызба суретін жүктеңіз, ҚР қаласын таңдаңыз және нысанды сипаттаңыз.",
         "lbl_file": "1. Сызба суреті",
@@ -269,29 +250,7 @@ TEXTS = {
         "popular_tags": ["Урбанистика", "BIM & ИИ", "Модули", "Нормы РК", "Масштабы"],
         "news_title": "Актуальные новости и карточки",
         "no_search_match": "По этому запросу ничего не найдено — попробуй другое слово.",
-        "news": [
-            (
-                "urban",
-                "Урбанистика • РК",
-                "Декабрь 2026",
-                "Адаптация общественных пространств к перепадам температур",
-                "В проектах благоустройства в Казахстане всё чаще сочетают теневые перголы, ветрозащитные экраны и проницаемые покрытия для отвода талых и дождевых вод.",
-            ),
-            (
-                "bim",
-                "BIM и ИИ",
-                "Декабрь 2026",
-                "Автоматическая сверка планов с нормами на ранней стадии",
-                "Использование ИИ-ассистентов на этапе эскиза помогает быстрее замечать ошибки эвакуации, инсоляции и сейсмической компоновки до передачи в BIM.",
-            ),
-            (
-                "modules",
-                "Материалы",
-                "Декабрь 2026",
-                "Модульные и сборные решения в малых архитектурных формах",
-                "Сборные элементы и заводская точность сокращают отходы на площадке и ускоряют монтаж павильонов, навесов и городской мебели.",
-            ),
-        ],
+        "read_more": "Читать полностью",
         "checker_title": "Проверка чертежа по нормам РК",
         "checker_desc": "Загрузи картинку плана или чертежа, выбери город РК и опиши объект.",
         "lbl_file": "1. Картинка чертежа",
@@ -427,29 +386,7 @@ TEXTS = {
         "popular_tags": ["Urbanism", "BIM & AI", "Modular", "KZ Codes", "Scale"],
         "news_title": "Featured Architecture News & Cards",
         "no_search_match": "No news items match your query — try another keyword.",
-        "news": [
-            (
-                "urban",
-                "Urbanism • KZ",
-                "December 2026",
-                "Adapting Public Spaces to Temperature Swings",
-                "Public realm projects in Kazakhstan increasingly pair shaded pergolas and wind screens with permeable surfaces for meltwater and rain runoff.",
-            ),
-            (
-                "bim",
-                "BIM & AI",
-                "December 2026",
-                "Early Code Checks Before Full BIM Modeling",
-                "AI assistants during concept design help spot egress, daylighting, and seismic layout issues earlier before moving into detailed BIM.",
-            ),
-            (
-                "modules",
-                "Materials",
-                "December 2026",
-                "Modular & Prefab Solutions in Small Architecture",
-                "Prefabricated components and factory accuracy reduce site waste and speed up assembly for pavilions, canopies, and street furniture.",
-            ),
-        ],
+        "read_more": "Read more",
         "checker_title": "Drawing Check by Kazakhstan Codes",
         "checker_desc": "Upload a plan or drawing image, pick a city in Kazakhstan, and describe the project.",
         "lbl_file": "1. Drawing Image",
@@ -585,44 +522,19 @@ MATERIAL_BASIS = {
 
 
 @st.cache_data
-def make_news_photo(kind: str) -> bytes:
-    w, h = 640, 360
-    img = Image.new("RGB", (w, h), (15, 23, 42))
-    draw = ImageDraw.Draw(img)
+def load_news():
+    with open(BASE_DIR / "news.json", encoding="utf-8") as f:
+        return json.load(f)
 
-    for x in range(0, w, 32):
-        draw.line([(x, 0), (x, h)], fill=(26, 39, 64), width=1)
-    for y in range(0, h, 32):
-        draw.line([(0, y), (w, y)], fill=(26, 39, 64), width=1)
 
-    if kind == "urban":
-        draw.rectangle([90, 95, 550, 120], fill=(56, 189, 248))
-        for x in range(120, 530, 55):
-            draw.rectangle([x, 95, x + 14, 245], fill=(148, 163, 184))
-            draw.polygon([(x, 245), (x + 14, 245), (x + 48, 305), (x + 34, 305)], fill=(30, 58, 95))
-        draw.line([(60, 315), (580, 315)], fill=(34, 211, 238), width=3)
-    elif kind == "bim":
-        draw.rectangle([110, 75, 310, 265], outline=(56, 189, 248), width=3)
-        draw.rectangle([330, 105, 530, 265], outline=(74, 222, 128), width=3)
-        draw.line([(210, 75), (210, 265)], fill=(100, 116, 139), width=2)
-        draw.line([(110, 175), (310, 175)], fill=(100, 116, 139), width=2)
-        draw.ellipse([395, 145, 465, 215], outline=(251, 191, 36), width=3)
-        draw.rectangle([110, 285, 530, 302], fill=(30, 41, 59))
-        draw.rectangle([110, 285, 445, 302], fill=(56, 189, 248))
-    else:
-        blocks = [
-            (115, 195, 225, 290, (56, 189, 248)),
-            (235, 155, 345, 290, (99, 102, 241)),
-            (355, 115, 465, 290, (34, 211, 238)),
-            (475, 210, 535, 290, (74, 222, 128)),
-        ]
-        for x1, y1, x2, y2, col in blocks:
-            draw.rectangle([x1, y1, x2, y2], fill=col)
-            draw.rectangle([x1 + 8, y1 + 8, x2 - 8, y2 - 8], outline=(15, 23, 42), width=2)
-
-    buf = io.BytesIO()
-    img.save(buf, format="PNG")
-    return buf.getvalue()
+def resolve_image(src: str | None) -> str | None:
+    """Внешние ссылки оставляем как есть, локальные пути ищем рядом с app.py."""
+    if not src:
+        return None
+    if src.startswith("http://") or src.startswith("https://"):
+        return src
+    local = BASE_DIR / src
+    return str(local) if local.exists() else None
 
 
 def get_api_key() -> str | None:
@@ -685,7 +597,7 @@ def build_design_triad(zone: str, question: str, lang: str) -> dict[str, str]:
                 ),
                 "limits": (
                     "Терезе алдына үстел қою радиатор конвекциясын немесе терезені толық ашуды шектеуі мүмкін; "
-                    "экранға тікелей түсетін күн сәулесі мен шағылысуды ескеру керек."
+                    "экранға тікелей түсетін күн сәулesi мен шағылысуды ескеру керек."
                 ),
             }
         return {
@@ -859,7 +771,7 @@ with st.sidebar:
 
     nav_keys = ["home", "checker", "scale", "materials", "assistant"]
     nav_choice = st.radio(
-        label="",
+        label="навигация",
         options=nav_keys,
         index=nav_keys.index(st.session_state.page),
         format_func=lambda k: TEXTS[st.session_state.lang]["nav"][k],
@@ -871,8 +783,9 @@ with st.sidebar:
 
 tr = TEXTS[st.session_state.lang]
 page = st.session_state.page
+lang = st.session_state.lang
 
-# 1. БАСТЫ БЕТ — в стиле Flaticon: поиск по центру, теги и карточки новостей с фото
+# 1. БАСТЫ БЕТ — поиск, теги и карточки новостей из news.json
 if page == "home":
     st.markdown(
         f"""
@@ -901,26 +814,44 @@ if page == "home":
     st.divider()
     st.subheader(tr["news_title"])
 
-    filtered_news = [
-        item
-        for item in tr["news"]
-        if not query
-        or query in item[1].lower()
-        or query in item[3].lower()
-        or query in item[4].lower()
-    ]
+    all_news = load_news()
+
+    def matches(item: dict) -> bool:
+        if not query:
+            return True
+        haystack = " ".join([
+            item["tags"].get(lang, ""),
+            item["title"].get(lang, ""),
+            item["summary"].get(lang, ""),
+        ]).lower()
+        return query in haystack
+
+    filtered_news = [item for item in all_news if matches(item)]
 
     if not filtered_news:
         st.info(tr["no_search_match"])
     else:
         cols = st.columns(3)
-        for idx, (photo_kind, tag, date_str, title, body) in enumerate(filtered_news):
+        for idx, item in enumerate(filtered_news):
             with cols[idx % 3]:
                 with st.container(border=True):
-                    st.image(make_news_photo(photo_kind), use_container_width=True)
-                    st.caption(f"{tag} • {date_str}")
-                    st.markdown(f"**{title}**")
-                    st.write(body)
+                    image_path = resolve_image(item.get("image_url"))
+                    if image_path:
+                        st.image(image_path, use_container_width=True)
+                    if item.get("image_credit"):
+                        st.caption(item["image_credit"])
+                    st.caption(f'{item["tags"].get(lang, "")} • {item["date"]}')
+                    st.markdown(f'**{item["title"].get(lang, "")}**')
+                    st.write(item["summary"].get(lang, ""))
+
+                    with st.expander(tr["read_more"]):
+                        st.write(item["full_text"].get(lang, ""))
+                        if image_path:
+                            st.image(image_path, use_container_width=True)
+                        if item.get("source_url"):
+                            st.markdown(
+                                f'[{item.get("source_name", "Источник")}]({item["source_url"]})'
+                            )
 
 # 2. ҚР НОРМАЛАРЫН ТЕКСЕРУ
 elif page == "checker":
@@ -951,7 +882,7 @@ elif page == "checker":
             else:
                 full_notes = (
                     f"Город / City: {city_values[selected_city_label]}. "
-                    f"Язык ответа / Response language: {st.session_state.lang}. "
+                    f"Язык ответа / Response language: {lang}. "
                     f"{notes}"
                 )
                 with st.spinner(tr["spinner"]):
@@ -1123,7 +1054,7 @@ elif page == "assistant":
     st.session_state.assistant_question = question_text
 
     if st.button(tr["btn_ask"], type="primary"):
-        triad = build_design_triad(selected_zone, question_text, st.session_state.lang)
+        triad = build_design_triad(selected_zone, question_text, lang)
         col_r, col_s, col_l = st.columns(3)
 
         with col_r:
