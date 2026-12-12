@@ -3,7 +3,7 @@ import os
 import streamlit as st
 from groq import Groq
 
-MODEL_NAME = "llama-3.3-70b-versatile"
+MODEL_NAME = "llama-3.3-8b-versatile"
 
 SYSTEM_PROMPT = (
     "Ты — AI-ассистент проектировщика и архитектора на сайте Planwise.ai. "
