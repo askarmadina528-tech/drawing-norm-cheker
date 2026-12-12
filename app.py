@@ -19,40 +19,43 @@ st.markdown(
     """
     <style>
         .stApp {
-            background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.14), transparent 45%), #070d19;
-            color: #f1f5f9;
+            background: linear-gradient(180deg, #f5f3ff 0%, #f8fafc 60%, #ffffff 100%);
+            color: #1e1b4b;
         }
-        .flaticon-hero {
+        section[data-testid="stSidebar"] {
+            background: #ffffff;
+            border-right: 1px solid #e9e5ff;
+        }
+        .hero-search {
             text-align: center;
-            padding: 36px 20px 20px;
+            padding: 32px 20px 12px;
             max-width: 860px;
             margin: 0 auto;
         }
-        .flaticon-badge {
+        .hero-badge {
             display: inline-block;
-            padding: 4px 12px;
+            padding: 5px 14px;
             border-radius: 999px;
-            background: rgba(56, 189, 248, 0.14);
-            border: 1px solid rgba(56, 189, 248, 0.35);
-            color: #7dd3fc;
+            background: #ede9fe;
+            color: #6d28d9;
             font-size: 12px;
             font-weight: 700;
             margin-bottom: 12px;
         }
-        .flaticon-title {
+        .hero-title {
             font-size: 40px;
             font-weight: 800;
-            color: #f8fafc;
+            color: #1e1b4b;
             margin: 0 0 10px 0;
             letter-spacing: -0.5px;
         }
-        .flaticon-title span {
-            color: #38bdf8;
+        .hero-title span {
+            color: #7c3aed;
         }
-        .flaticon-sub {
-            color: #94a3b8;
+        .hero-sub {
+            color: #64748b;
             font-size: 16px;
-            margin: 0 auto 22px;
+            margin: 0 auto 20px;
             max-width: 680px;
         }
         .tag-row {
@@ -64,20 +67,70 @@ st.markdown(
             margin-bottom: 12px;
         }
         .tag-pill {
-            padding: 5px 12px;
+            padding: 6px 14px;
             border-radius: 999px;
-            background: #0f172a;
-            border: 1px solid #24324a;
-            color: #cbd5e1;
-            font-size: 12px;
+            background: #ffffff;
+            border: 1px solid #ddd6fe;
+            color: #5b21b6;
+            font-size: 13px;
             font-weight: 600;
+            box-shadow: 0 1px 3px rgba(124, 58, 237, 0.08);
+        }
+        .banner {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            background: linear-gradient(120deg, #a78bfa 0%, #7c3aed 100%);
+            padding: 36px 40px;
+            color: #ffffff;
+            margin: 8px 0 28px 0;
+            box-shadow: 0 12px 30px rgba(124, 58, 237, 0.25);
+        }
+        .banner-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.22);
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+        .banner-title {
+            font-size: 28px;
+            font-weight: 800;
+            line-height: 1.25;
+            margin: 0 0 12px 0;
+        }
+        .banner-text {
+            font-size: 15px;
+            line-height: 1.5;
+            opacity: 0.95;
+            max-width: 720px;
+            margin: 0;
+        }
+        .section-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1e1b4b;
+            margin: 8px 0 14px 0;
+        }
+        div[data-testid="stVerticalBlockBorderWrapper"] {
+            border-radius: 18px !important;
+            background: #ffffff;
+            border: 1px solid #ede9fe !important;
+            box-shadow: 0 4px 14px rgba(30, 27, 75, 0.06);
+        }
+        .stExpander {
+            border-radius: 12px !important;
+            border: 1px solid #ede9fe !important;
         }
         .triad-card {
             padding: 14px 16px;
-            border-radius: 12px;
-            border: 1px solid #24324a;
-            background: #0f172a;
+            border-radius: 14px;
+            border: 1px solid #ede9fe;
+            background: #ffffff;
             height: 100%;
+            box-shadow: 0 2px 8px rgba(30, 27, 75, 0.05);
         }
         .triad-reason { border-left: 4px solid #f87171; }
         .triad-solution { border-left: 4px solid #4ade80; }
@@ -790,14 +843,14 @@ tr = TEXTS[st.session_state.lang]
 page = st.session_state.page
 lang = st.session_state.lang
 
-# 1. БАСТЫ БЕТ — поиск, теги и карточки новостей из news.json
+# 1. БАСТЫ БЕТ — баннер с первой новостью, поиск и сетка карточек
 if page == "home":
     st.markdown(
         f"""
-        <div class="flaticon-hero">
-            <div class="flaticon-badge">{tr["hero_pill"]}</div>
-            <div class="flaticon-title">{tr["hero_title_before"]}<span>{tr["hero_title_accent"]}</span></div>
-            <p class="flaticon-sub">{tr["hero_desc"]}</p>
+        <div class="hero-search">
+            <div class="hero-badge">{tr["hero_pill"]}</div>
+            <div class="hero-title">{tr["hero_title_before"]}<span>{tr["hero_title_accent"]}</span></div>
+            <p class="hero-sub">{tr["hero_desc"]}</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -816,9 +869,6 @@ if page == "home":
         )
         st.markdown(f'<div class="tag-row">{pills_html}</div>', unsafe_allow_html=True)
 
-    st.divider()
-    st.subheader(tr["news_title"])
-
     def matches(item: dict) -> bool:
         if not query:
             return True
@@ -829,13 +879,35 @@ if page == "home":
         ]).lower()
         return query in haystack
 
-    filtered_news = [item for item in load_news() if matches(item)]
+    all_news = load_news()
+    filtered_news = [item for item in all_news if matches(item)]
 
     if not filtered_news:
         st.info(tr["no_search_match"])
     else:
+        featured = filtered_news[0]
+        st.markdown(
+            f"""
+            <div class="banner">
+                <div class="banner-tag">{pick(featured.get("tags", {}))} • {featured.get("date", "")}</div>
+                <div class="banner-title">{pick(featured.get("title", {}))}</div>
+                <p class="banner-text">{pick(featured.get("summary", {}))}</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        with st.expander(tr["read_more"]):
+            st.write(pick(featured.get("full_text", {})))
+            if featured.get("source_url"):
+                st.markdown(
+                    f'[{featured.get("source_name", "Источник")}]({featured["source_url"]})'
+                )
+
+        st.markdown(f'<div class="section-title">{tr["news_title"]}</div>', unsafe_allow_html=True)
+
+        rest = filtered_news[1:]
         cols = st.columns(3)
-        for idx, item in enumerate(filtered_news):
+        for idx, item in enumerate(rest):
             with cols[idx % 3]:
                 with st.container(border=True):
                     image_path = resolve_image(item.get("image_url"))
@@ -1061,7 +1133,7 @@ elif page == "assistant":
                 f"""
                 <div class="triad-card triad-reason">
                     <div style="font-weight:800; color:#f87171; margin-bottom:8px;">{tr["lbl_reason"]}</div>
-                    <div style="color:#e2e8f0; font-size:14px;">{triad["reason"]}</div>
+                    <div style="color:#1e1b4b; font-size:14px;">{triad["reason"]}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -1072,7 +1144,7 @@ elif page == "assistant":
                 f"""
                 <div class="triad-card triad-solution">
                     <div style="font-weight:800; color:#4ade80; margin-bottom:8px;">{tr["lbl_solution"]}</div>
-                    <div style="color:#e2e8f0; font-size:14px;">{triad["solution"]}</div>
+                    <div style="color:#1e1b4b; font-size:14px;">{triad["solution"]}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -1083,7 +1155,7 @@ elif page == "assistant":
                 f"""
                 <div class="triad-card triad-limits">
                     <div style="font-weight:800; color:#fbbf24; margin-bottom:8px;">{tr["lbl_limits"]}</div>
-                    <div style="color:#e2e8f0; font-size:14px;">{triad["limits"]}</div>
+                    <div style="color:#1e1b4b; font-size:14px;">{triad["limits"]}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
