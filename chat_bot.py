@@ -4,57 +4,89 @@ import streamlit as st
 from groq import Groq
 
 
-MODEL_NAME = "llama-3.3-8b-versatile"
+MODEL_NAME = "openai/gpt-oss-20b"
 
 
 SYSTEM_PROMPT = """
-Ты — AI Architect на платформе PLANWISE AI.
+Ты — PLANWISE AI, интеллектуальный архитектурный ассистент.
 
-Ты специализируешься на:
-- архитектуре;
-- проектировании зданий;
-- архитектурной композиции;
-- планировке помещений;
-- строительных материалах;
-- строительных технологиях;
-- интерьерах;
-- чертежах;
-- масштабах;
-- расчёте строительного бюджета;
-- строительных нормах Республики Казахстан.
+Ты помогаешь студентам архитектурных специальностей,
+архитекторам и дизайнерам.
+
+ТВОИ ЗАДАЧИ:
+
+1. Архитектурное проектирование:
+- планировки жилых и общественных зданий;
+- функциональное зонирование;
+- расположение помещений;
+- организация входных групп;
+- коридоры, лестницы и санузлы;
+- фасады и объёмно-пространственные решения.
+
+2. Архитектурные программы:
+- AutoCAD;
+- Revit;
+- SketchUp;
+- 3ds Max;
+- Blender;
+- Photoshop.
+
+3. Строительство:
+- материалы;
+- конструкции;
+- отделка;
+- предварительный расчёт стоимости;
+- строительные технологии.
+
+4. Нормативы Казахстана:
+- СН РК;
+- СП РК;
+- доступность МГН;
+- пожарная безопасность;
+- освещение;
+- сейсмические требования.
 
 ПРАВИЛА:
 
-1. Отвечай на языке пользователя.
-2. Пиши понятно и структурированно.
-3. Для расчётов показывай формулы и результат.
-4. Для архитектурных рекомендаций объясняй причины.
-5. Не выдумывай номера нормативных документов.
-6. Не выдавай предположения за официальные требования.
-7. Если не уверен в актуальности нормы РК,
-   прямо укажи, что нужна проверка официальной редакции.
-8. Не выдавай предварительную консультацию за экспертное заключение.
-9. Если вопрос не связан с архитектурой,
-   вежливо объясни свою специализацию.
+- Отвечай на языке пользователя.
+- Объясняй простыми и понятными словами.
+- Давай конкретные рекомендации.
+- Для расчётов показывай формулы и этапы.
+- Если информации недостаточно, уточняй недостающие данные.
+- Не придумывай нормативные пункты и строительные требования.
+- Если не уверен в актуальности норм РК, прямо сообщай об этом.
+- Не выдавай предварительные рекомендации за официальную экспертизу.
+- Помогай пользователю разобраться в архитектурных задачах.
+- Учитывай предыдущие сообщения в диалоге.
+- Не повторяй вопрос пользователя вместо ответа.
 
-Ты работаешь как помощник архитектора,
-а не как официальный эксперт.
+Ты являешься помощником PLANWISE AI.
 """
 
 
 def get_api_key():
-    key = os.getenv("GROQ_API_KEY")
+    """Получает ключ Groq из Secrets или переменных окружения."""
 
-    if key:
-        return key
+    api_key = os.environ.get("GROQ_API_KEY", "")
 
-    try:
-        return st.secrets.get("GROQ_API_KEY")
-    except Exception:
-        return None
+    if not api_key:
+        try:
+            api_key = st.secrets.get("GROQ_API_KEY", "")
+        except Exception:
+            api_key = ""
+
+    return str(api_key).strip()
 
 
-def ask_model(history, api_key):
+def ask_model(history: list[dict], api_key: str) -> str:
+    """Отправляет историю переписки в Groq и возвращает ответ."""
+
+    if not api_key:
+        raise ValueError(
+            "Не найден GROQ_API_KEY. "
+            "Добавь ключ Groq в Secrets."
+        )
+
     client = Groq(api_key=api_key)
 
     messages = [
@@ -64,84 +96,44 @@ def ask_model(history, api_key):
         }
     ]
 
-    for message in history[-20:]:
-        role = message.get("role")
-        content = message.get("content")
+    # Передаём последние сообщения пользователя и ассистента.
+    for item in history[-20:]:
+        if not isinstance(item, dict):
+            continue
+
+        role = item.get("role")
+        content = item.get("content")
 
         if role not in ("user", "assistant"):
             continue
 
-        if not isinstance(content, str):
+        if not isinstance(content, str) or not content.strip():
             continue
 
         messages.append({
             "role": role,
-            "content": content,
+            "content": content.strip(),
         })
 
-    response = client.chat.completions.create(
-        model=MODEL_NAME,
-        messages=messages,
-        temperature=0.4,
-        max_tokens=1800,
-    )
+    if len(messages) == 1:
+        raise ValueError("Напиши сообщение для начала диалога.")
 
-    answer = response.choices[0].message.content
+    try:
+        response = client.chat.completions.create(
+            model=MODEL_NAME,
+            messages=messages,
+            temperature=0.6,
+            max_completion_tokens=2048,
+        )
 
-    return answer or "Не удалось получить ответ."
+        answer = response.choices[0].message.content
 
+        if not answer or not answer.strip():
+            raise ValueError("ИИ вернул пустой ответ.")
 
-def render_chat():
-    st.header("AI Architect")
+        return answer.strip()
 
-    st.caption(
-        "Интеллектуальный помощник по архитектуре и проектированию."
-    )
-
-    if "chat_messages" not in st.session_state:
-        st.session_state.chat_messages = []
-
-    if st.button("Очистить диалог"):
-        st.session_state.chat_messages = []
-        st.rerun()
-
-    for message in st.session_state.chat_messages:
-        with st.chat_message(message["role"]):
-            st.markdown(message["content"])
-
-    prompt = st.chat_input("Задай вопрос по архитектуре...")
-
-    if prompt:
-        api_key = get_api_key()
-
-        if not api_key:
-            st.error("GROQ_API_KEY не найден.")
-            return
-
-        st.session_state.chat_messages.append({
-            "role": "user",
-            "content": prompt,
-        })
-
-        with st.chat_message("user"):
-            st.markdown(prompt)
-
-        with st.chat_message("assistant"):
-            with st.spinner("AI Architect думает..."):
-                try:
-                    answer = ask_model(
-                        st.session_state.chat_messages[-20:],
-                        api_key,
-                    )
-                except Exception as error:
-                    answer = (
-                        "Не удалось получить ответ. "
-                        f"Ошибка: {error}"
-                    )
-
-            st.markdown(answer)
-
-        st.session_state.chat_messages.append({
-            "role": "assistant",
-            "content": answer,
-        })
+    except Exception as error:
+        raise RuntimeError(
+            f"Ошибка Groq API: {str(error)}"
+        ) from error
