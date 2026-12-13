@@ -1,4 +1,3 @@
-
 import os
 import re
 import html
@@ -1426,7 +1425,6 @@ UI_TRANSLATIONS["kk"].update({
 "загружай чертёж хорошего качества. Укажи этажность, назначение помещений, размеры и дополнительные требования к проекту.": "Сапалы сызбаны жүкте. Қабат санын, бөлмелердің мақсатын, өлшемдерін және жобаға қойылатын қосымша талаптарды көрсет.",
 "Введи размеры помещения, площадь проёмов и цены материалов. Смета рассчитает ориентировочную стоимость отделки. Цены в таблице редактируются.": "Бөлменің өлшемдерін, ойықтардың ауданын және материалдардың бағасын енгіз. Смета әрлеудің шамамен құнын есептейді. Кестедегі бағаларды өзгертуге болады.",
 "Выбери исходный и целевой масштабы. Введи размер с чертежа. Система рассчитает реальный размер и его значение в новом масштабе.": "Бастапқы және мақсатты масштабтарды таңда. Сызбадағы өлшемді енгіз. Жүйе нақты өлшемді және оның жаңа масштабтағы мәнін есептейді.",
-"Как получить более точный результат:": "Дәлірек нәтиже алу жолы:",
 "Жилой дом":"Тұрғын үй", "Многоквартирный дом":"Көппәтерлі үй", "Общественное здание":"Қоғамдық ғимарат", "Выставочный павильон":"Көрме павильоны", "Другое":"Басқа", "Одноквартирный жилой дом":"Бір пәтерлі тұрғын үй", "Многоквартирный жилой дом":"Көппәтерлі тұрғын үй", "Школа":"Мектеп", "Офис":"Кеңсе",
 "Этажность, площадь, назначение, размеры, особенности планировки...": "Қабат саны, ауданы, мақсаты, өлшемдері, жоспарлау ерекшеліктері...",
 "Другой город": "Басқа қала", "Ошибка анализа:": "Талдау қатесі:", "Ошибка:": "Қате:",
@@ -1977,85 +1975,64 @@ elif page == "analysis":
 
 elif page == "assistant":
 
-    section_title(
-        tr["assistant"],
-        tx("AI-помощник по архитектуре, проектированию и строительству."),
+    st.title("AI Архитектор")
+
+    st.caption(
+        "Твой персональный помощник по архитектуре, "
+        "проектированию и строительству."
     )
 
-    st.markdown(
-        f"""
-        <div class="info-panel">
-            <p>
-                <b>AI Architect</b> поможет разобраться с планировкой,
-                архитектурной концепцией, композициями, материалами,
-                чертежами и презентацией проекта.
-            </p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    if st.button(tr["clear"]):
+    if "chat" not in st.session_state:
         st.session_state.chat = []
-        st.rerun()
 
-    if not st.session_state.chat:
-        st.markdown("#### Примеры вопросов")
+    col1, col2 = st.columns([4, 1])
 
-        examples = [
-            "Как правильно организовать функциональное зонирование здания?",
-            "Объясни разницу между конструктивной и планировочной схемой.",
-            "Какие материалы подойдут для фасада общественного здания?",
-        ]
+    with col2:
+        if st.button("Очистить чат", use_container_width=True):
+            st.session_state.chat = []
+            st.rerun()
 
-        for i, example in enumerate(examples):
-            if st.button(
-                example,
-                key=f"assistant_example_{i}",
-                use_container_width=True,
-            ):
-                st.session_state.chat.append({
-                    "role": "user",
-                    "content": example,
-                })
-                st.rerun()
-
+    # Вывод истории переписки
     for message in st.session_state.chat:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
 
-    prompt = st.chat_input(tr["ask"])
+    # Поле ввода
+    user_prompt = st.chat_input(
+        "Напиши вопрос ИИ-архитектору..."
+    )
 
-    if prompt:
-        key = get_groq_key()
+    if user_prompt:
 
-        if not key:
-            st.error(tx("Не найден GROQ_API_KEY."))
-        else:
-            st.session_state.chat.append({
-                "role": "user",
-                "content": prompt,
-            })
+        st.session_state.chat.append({
+            "role": "user",
+            "content": user_prompt,
+        })
 
-            with st.chat_message("user"):
-                st.markdown(prompt)
+        with st.chat_message("user"):
+            st.markdown(user_prompt)
 
-            with st.chat_message("assistant"):
-                with st.spinner(tx("AI Architect думает...")):
-                    try:
-                        answer = ask_model(
-                            st.session_state.chat[-20:],
-                            key,
-                        )
-                    except Exception as error:
-                        answer = f"Ошибка: {error}"
+        with st.chat_message("assistant"):
 
-                st.markdown(answer)
+            with st.spinner("ИИ готовит ответ..."):
 
-            st.session_state.chat.append({
-                "role": "assistant",
-                "content": answer,
-            })
+                try:
+                    key = get_groq_key()
+
+                    answer = ask_model(
+                        st.session_state.chat[-20:],
+                        key,
+                    )
+
+                    st.markdown(answer)
+
+                    st.session_state.chat.append({
+                        "role": "assistant",
+                        "content": answer,
+                    })
+
+                except Exception as e:
+                    st.error(str(e))
 
 
 # ============================================================
